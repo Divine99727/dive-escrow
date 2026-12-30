@@ -1421,6 +1421,100 @@
     openInviteModal: renderInviteModal
   };
 })();
+</script> 
+<script>
+(() => {
+  const getStore = () => window.DiveEscrowStore || null;
+
+  const findDealModal = () => {
+    const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, div, p'));
+    const hit = headings.find((el) => /Start New Escrow Deal/i.test(el.textContent || ''));
+    if (!hit) return null;
+    return hit.closest('[role="dialog"], .fixed, .modal') || hit.parentElement?.parentElement || document.body;
+  };
+
+  const readFormDeal = (container) => {
+    const inputs = Array.from(container.querySelectorAll('input, textarea, select'));
+    const val = (re) => inputs.find((el) => re.test((el.name || '') + ' ' + (el.id || '') + ' ' + (el.placeholder || '') + ' ' + (el.previousElementSibling?.textContent || '')))?.value?.trim() || '';
+
+    const idMatch = (container.textContent || '').match(/\bDVE-\d+\b/);
+    const id = idMatch ? idMatch[0] : 'DVE-' + Math.floor(1000 + Math.random() * 9000);
+
+    return {
+      id,
+      title: val(/title|deal/i) || 'Escrow Deal',
+      role: val(/role/i) || 'I am the Buyer',
+      category: val(/category/i) || 'Physical Goods',
+      amount: Number(val(/amount/i).replace(/[^\d.]/g, '')) || 0,
+      currency: (val(/currency/i) || 'NGN').slice(0, 3).toUpperCase(),
+      counterparty: val(/counterparty|contact|email|whatsapp/i) || 'Provided',
+      inspectionWindow: val(/inspection|window/i) || '3 Days (72 hrs)',
+      terms: val(/terms|agreement|brief/i) || '',
+      status: 'pending_acceptance'
+    };
+  };
+
+  const rewriteModalLink = (deal) => {
+    const store = getStore();
+    if (!store || typeof store.buildInviteLink !== 'function') return;
+
+    const saved = typeof store.upsertDeal === 'function' ? store.upsertDeal(deal) : deal;
+    const link = store.buildInviteLink(saved || deal);
+
+    const container = findDealModal() || document.body;
+    const candidates = Array.from(container.querySelectorAll('input, textarea, a, code, span, p, div'));
+
+    candidates.forEach((el) => {
+      if (el.children && el.children.length > 0 && el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+        if (/diveescrow\.ng|\/deal\//i.test(el.value || '')) {
+          el.value = link;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      } else if (/https?:\/\/diveescrow\.ng\/deal\/\S*/i.test(el.textContent || '')) {
+        el.textContent = link;
+      }
+      if (el.tagName === 'A' && /diveescrow\.ng|\/deal\//i.test(el.href || '')) {
+        el.href = link;
+      }
+    });
+
+    const copyBtn = Array.from(container.querySelectorAll('button')).find((b) => /copy link/i.test(b.textContent || ''));
+    if (copyBtn && !copyBtn.dataset.diveLinkBound) {
+      copyBtn.dataset.diveLinkBound = '1';
+      copyBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(link).catch(() => {});
+        }
+      }, true);
+    }
+  };
+
+  document.addEventListener('submit', (e) => {
+    const form = e.target;
+    if (!(form instanceof HTMLFormElement)) return;
+    if (!/escrow|deal|create escrow/i.test(form.textContent || '')) return;
+
+    const deal = readFormDeal(form.closest('[role="dialog"], .fixed, .modal') || document.body);
+    const store = getStore();
+    if (store?.upsertDeal) store.upsertDeal(deal);
+
+    setTimeout(() => rewriteModalLink(deal), 60);
+    setTimeout(() => rewriteModalLink(deal), 250);
+  }, true);
+
+  const observer = new MutationObserver(() => {
+    const text = document.body?.innerText || '';
+    if (/Deal Created!/i.test(text) && /diveescrow\.ng\/deal\//i.test(text)) {
+      const container = findDealModal() || document.body;
+      rewriteModalLink(readFormDeal(container));
+    }
+  });
+
+  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+})();
 </script>
 
 </body>
