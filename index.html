@@ -1514,6 +1514,26 @@
   });
 
   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+    document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || !/find deal/i.test(btn.textContent || '')) return;
+
+    const modal = btn.closest('[role="dialog"], .fixed, .modal') || document.body;
+    const input = modal.querySelector('input, textarea');
+    const query = (input?.value || '').trim().toUpperCase();
+    const store = getStore();
+    if (!query || !store?.loadDeals) return;
+
+    const deal = store.loadDeals().find((d) => String(d.id || '').toUpperCase() === query);
+    if (!deal) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (typeof store.openInviteModal === 'function') {
+      store.openInviteModal(deal);
+    }
+  }, true);
+  
 })();
 </script>
 
