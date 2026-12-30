@@ -1243,6 +1243,185 @@
             updateCalculator();
             renderDashboard();
         };
-    </script>
+    </script> 
+    <script>
+(() => {
+  const STORAGE_KEY = 'dive_escrow_deals_v1';
+
+  const loadDeals = () => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const saveDeals = (deals) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(deals));
+    } catch (err) {
+      console.warn('Could not save deals to localStorage:', err);
+    }
+  };
+
+  const encodeDealPayload = (deal) => {
+    const json = JSON.stringify(deal);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+
+  const decodeDealPayload = (token) => {
+    try {
+      const base64 = token.replace(/-/g, '+').replace(/_/g, '/');
+      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
+      const bin = atob(padded);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+      return null;
+    }
+  };
+
+  const buildInviteLink = (deal) => {
+    const url = new URL(window.location.href.split('?')[0]);
+    url.searchParams.set('deal', encodeDealPayload(deal));
+    return url.toString();
+  };
+
+  const upsertDeal = (deal) => {
+    const deals = loadDeals();
+    const idx = deals.findIndex((d) => d.id === deal.id);
+    if (idx >= 0) {
+      deals[idx] = { ...deals[idx], ...deal, updatedAt: new Date().toISOString() };
+    } else {
+      deals.unshift({ ...deal, createdAt: new Date().toISOString() });
+    }
+    saveDeals(deals);
+    return deals;
+  };
+
+  const transitionDealStatus = (dealId, nextStatus, actorRole = 'seller') => {
+    const deals = loadDeals();
+    const deal = deals.find((d) => d.id === dealId);
+    if (!deal) return null;
+
+    const allowed = {
+      pending_acceptance: ['accepted', 'disputed'],
+      accepted: ['funded', 'disputed'],
+      funded: ['delivered', 'disputed'],
+      delivered: ['released', 'disputed'],
+      disputed: ['released', 'refunded'],
+      released: [],
+      refunded: []
+    };
+
+    if (!allowed[deal.status]?.includes(nextStatus)) return deal;
+
+    deal.status = nextStatus;
+    if (nextStatus === 'accepted') deal.sellerAccepted = true;
+    deal.history = deal.history || [];
+    deal.history.push({
+      status: nextStatus,
+      actorRole,
+      at: new Date().toISOString()
+    });
+
+    saveDeals(deals);
+    return deal;
+  };
+
+  const escapeHtml = (str) => String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+  const renderInviteModal = (deal) => {
+    document.getElementById('dive-invite-modal')?.remove();
+
+    const modal = document.createElement('div');
+    modal.id = 'dive-invite-modal';
+    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4';
+    modal.innerHTML = `
+      <div class="w-full max-w-md rounded-2xl bg-white p-5 text-slate-900 shadow-xl">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-sky-600">Escrow Invite</p>
+            <h3 class="text-lg font-bold">${escapeHtml(deal.title || 'Untitled Deal')}</h3>
+            <p class="text-xs text-slate-500">ID: ${escapeHtml(deal.id)} · Status: <strong>${escapeHtml(deal.status)}</strong></p>
+          </div>
+          <button id="close-invite-modal" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100">✕</button>
+        </div>
+
+        <div class="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 text-sm">
+          <div class="flex justify-between"><span class="text-slate-500">Amount</span><strong>${escapeHtml(deal.currency || 'NGN')} ${Number(deal.amount || 0).toLocaleString()}</strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Inspection</span><span>${escapeHtml(deal.inspectionWindow || '3 Days (72 hrs)')}</span></div>
+          <div class="flex justify-between"><span class="text-slate-500">Counterparty</span><span>${escapeHtml(deal.counterparty || 'Provided')}</span></div>
+          <p class="pt-1 text-xs text-slate-600">${escapeHtml(deal.terms || '')}</p>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2">
+          ${deal.status === 'pending_acceptance' ? `
+            <button id="btn-accept-deal" class="flex-1 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Accept Deal</button>
+          ` : ''}
+          ${deal.status === 'accepted' ? `
+            <button id="btn-fund-deal" class="flex-1 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white">Fund Escrow</button>
+          ` : ''}
+          ${deal.status === 'funded' ? `
+            <button id="btn-deliver-deal" class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white">Mark Delivered</button>
+          ` : ''}
+          ${deal.status === 'delivered' ? `
+            <button id="btn-release-deal" class="flex-1 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Release Funds</button>
+          ` : ''}
+          <button id="btn-dispute-deal" class="rounded-xl border border-rose-200 px-3 py-2.5 text-sm font-semibold text-rose-600">Dispute</button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    modal.querySelector('#close-invite-modal')?.addEventListener('click', () => modal.remove());
+
+    const bindAction = (selector, nextStatus, role) => {
+      modal.querySelector(selector)?.addEventListener('click', () => {
+        const updated = transitionDealStatus(deal.id, nextStatus, role);
+        window.dispatchEvent(new CustomEvent('dive:deals-updated', { detail: loadDeals() }));
+        if (updated) renderInviteModal(updated);
+      });
+    };
+
+    bindAction('#btn-accept-deal', 'accepted', 'seller');
+    bindAction('#btn-fund-deal', 'funded', 'buyer');
+    bindAction('#btn-deliver-deal', 'delivered', 'seller');
+    bindAction('#btn-release-deal', 'released', 'buyer');
+    bindAction('#btn-dispute-deal', 'disputed', 'party');
+  };
+
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('deal');
+  if (token) {
+    const incoming = decodeDealPayload(token);
+    if (incoming && incoming.id) {
+      const existing = loadDeals().find((d) => d.id === incoming.id);
+      const merged = existing ? existing : { status: 'pending_acceptance', ...incoming };
+      upsertDeal(merged);
+      window.dispatchEvent(new CustomEvent('dive:deals-updated', { detail: loadDeals() }));
+      renderInviteModal(merged);
+    }
+  }
+
+  window.DiveEscrowStore = {
+    loadDeals,
+    saveDeals,
+    upsertDeal,
+    buildInviteLink,
+    transitionDealStatus,
+    openInviteModal: renderInviteModal
+  };
+})();
+</script>
+
 </body>
 </html>
