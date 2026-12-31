@@ -1535,7 +1535,56 @@
   }, true);
   
 })();
+</script> 
+   <script>
+(() => {
+  const unlock = () => {
+    const s = document.getElementById("__copy_override__") || Object.assign(document.createElement("style"), {
+      id: "__copy_override__",
+      textContent: "html,body,*,*::before,*::after{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;}"
+    });
+    if (!s.parentNode) document.head.appendChild(s);
+
+    document.querySelectorAll("[disabled]").forEach(el => {
+      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
+        el.removeAttribute("disabled");
+        el.readOnly = true;
+      }
+    });
+  };
+
+  ["copy", "cut", "contextmenu", "selectstart"].forEach(ev => {
+    window.addEventListener(ev, e => e.stopImmediatePropagation(), true);
+    document.addEventListener(ev, e => e.stopImmediatePropagation(), true);
+  });
+
+  document.addEventListener("DOMContentLoaded", unlock);
+  new MutationObserver(unlock).observe(document.documentElement, { childList: true, subtree: true });
+  unlock();
+
+  window.forceCopy = async (textOrSelector) => {
+    const el = typeof textOrSelector === "string" ? document.querySelector(textOrSelector) : null;
+    const val = el ? (el.value ?? el.textContent ?? "") : String(textOrSelector ?? "");
+    try {
+      await navigator.clipboard.writeText(val);
+      return true;
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = val;
+      ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    }
+  };
+})();
 </script>
+ 
 
 </body>
 </html>
