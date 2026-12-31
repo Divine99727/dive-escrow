@@ -1536,6 +1536,172 @@
   
 })();
 </script> 
+    <script>
+(() => {
+  const KEY = "dive_escrow_deals_v1";
+  const esc = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+    );
+
+  // 1) Keep mobile text selection & copy working globally
+  const unlockCopy = () => {
+    if (!document.getElementById("__dive_select_css__")) {
+      const style = document.createElement("style");
+      style.id = "__dive_select_css__";
+      style.textContent =
+        "html,body,*,*::before,*::after{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;}";
+      (document.head || document.documentElement).appendChild(style);
+    }
+    document.querySelectorAll("input[disabled],textarea[disabled]").forEach((el) => {
+      el.removeAttribute("disabled");
+      el.readOnly = false;
+    });
+  };
+  ["copy", "cut", "contextmenu", "selectstart"].forEach((ev) => {
+    window.addEventListener(ev, (e) => e.stopImmediatePropagation(), true);
+    document.addEventListener(ev, (e) => e.stopImmediatePropagation(), true);
+  });
+
+  // 2) Decode ?deal= (URL-safe base64 array or object, or JSON)
+  const rawMatch = location.search.match(/[?&]deal=([^&]+)/) || location.hash.match(/deal=([^&]+)/);
+  if (!rawMatch) {
+    unlockCopy();
+    return;
+  }
+
+  const decodeDeal = (raw) => {
+    const variants = [
+      raw,
+      decodeURIComponent(raw),
+      raw.replace(/-/g, "+").replace(/_/g, "/"),
+      decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/")
+    ];
+    for (const v of variants) {
+      const padded = v + "=".repeat((4 - (v.length % 4)) % 4);
+      try {
+        const json = decodeURIComponent(escape(atob(padded)));
+        const parsed = JSON.parse(json);
+        const item = Array.isArray(parsed) ? parsed[0] : parsed;
+        if (item && typeof item === "object") return item;
+      } catch {}
+      try {
+        const parsed = JSON.parse(decodeURIComponent(v));
+        const item = Array.isArray(parsed) ? parsed[0] : parsed;
+        if (item && typeof item === "object") return item;
+      } catch {}
+    }
+    return { id: "INVITE", title: "Escrow Deal", amount: "See terms" };
+  };
+
+  const readStore = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const writeDeal = (patch) => {
+    const deals = readStore();
+    const id = String(patch.id || patch.dealId || "INVITE");
+    const idx = deals.findIndex((d) => String(d.id || d.dealId || "").toUpperCase() === id.toUpperCase());
+    const merged = { ...(idx >= 0 ? deals[idx] : {}), ...patch, id, updatedAt: Date.now() };
+    if (idx >= 0) deals[idx] = merged;
+    else deals.unshift(merged);
+    try {
+      localStorage.setItem(KEY, JSON.stringify(deals));
+      localStorage.setItem("dive_paired_deal", JSON.stringify(merged));
+    } catch {}
+    return merged;
+  };
+
+  const initial = decodeDeal(rawMatch[1]);
+  const existing = readStore().find(
+    (d) => String(d.id || d.dealId || "").toUpperCase() === String(initial.id || initial.dealId || "").toUpperCase()
+  );
+  let deal = { ...initial, ...(existing || {}) };
+
+  const renderCard = () => {
+    unlockCopy();
+    if (!document.body) return;
+    let card = document.getElementById("__dive_deal_override__");
+    if (!card) {
+      card = document.createElement("div");
+      card.id = "__dive_deal_override__";
+      card.style.cssText =
+        "position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;background:#08192c;color:#fff;padding:16px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.42);font-family:Inter,system-ui,sans-serif;";
+      document.body.appendChild(card);
+    }
+
+    const id = esc(deal.id || deal.dealId || "INVITE");
+    const title = esc(deal.title || deal.name || "Escrow Transaction");
+    const amount = esc(deal.amount || deal.price || "Pending");
+    const fundedLabel = deal.funded ? "Funded ✓" : "Mark Funded";
+    const trackingVal = esc(deal.tracking || "");
+
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.8;">
+        <span>DEAL ${id} • ${deal.accepted ? "ACCEPTED" : "INVITE"}</span>
+        <button id="__ov_close__" type="button" style="background:none;border:0;color:#fff;font-size:16px;padding:0 4px;">✕</button>
+      </div>
+      <div style="font-size:16px;font-weight:700;margin:4px 0;">${title}</div>
+      <div style="font-size:13px;opacity:.9;margin-bottom:10px;">
+        Amount: ${amount} • Ship: <b>${trackingVal || "Not added"}</b>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:8px;">
+        <button id="__ov_accept__" type="button" style="flex:1;padding:10px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:700;">
+          ${deal.accepted ? "Accepted ✓" : "Accept Deal"}
+        </button>
+        <button id="__ov_fund__" type="button" style="flex:1;padding:10px;border:0;border-radius:10px;background:${deal.funded ? "#16a34a" : "#2563eb"};color:#fff;font-weight:700;">
+          ${fundedLabel}
+        </button>
+        <button id="__ov_dash__" type="button" style="padding:10px 12px;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:transparent;color:#fff;">
+          Dashboard
+        </button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <input id="__ov_track__" type="text" placeholder="Enter waybill / tracking code" value="${trackingVal}"
+          style="flex:1;padding:9px 10px;border-radius:8px;border:0;color:#08192c;font-size:13px;" />
+        <button id="__ov_ship__" type="button" style="padding:9px 14px;border:0;border-radius:8px;background:#22c55e;color:#08192c;font-weight:700;">
+          Save Ship
+        </button>
+      </div>
+    `;
+
+    card.querySelector("#__ov_close__").onclick = () => card.remove();
+    card.querySelector("#__ov_accept__").onclick = () => {
+      deal = writeDeal({ ...deal, accepted: true, status: "accepted" });
+      renderCard();
+    };
+    card.querySelector("#__ov_fund__").onclick = () => {
+      deal = writeDeal({ ...deal, funded: true, status: "funded" });
+      renderCard();
+    };
+    card.querySelector("#__ov_ship__").onclick = () => {
+      const code = card.querySelector("#__ov_track__").value.trim();
+      deal = writeDeal({ ...deal, tracking: code, shipped: Boolean(code), status: code ? "shipped" : deal.status });
+      renderCard();
+    };
+    card.querySelector("#__ov_dash__").onclick = () => {
+      if (typeof window.selectedDealId !== "undefined") window.selectedDealId = deal.id || deal.dealId;
+      if (typeof window.renderDashboard === "function") window.renderDashboard();
+      if (typeof window.switchView === "function") window.switchView("dashboard");
+    };
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderCard);
+  } else {
+    renderCard();
+  }
+  const obs = new MutationObserver(renderCard);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  setTimeout(renderCard, 700);
+})();
+</script>
+
    <script>
 (() => {
   const m = location.search.match(/[?&]deal=([^&]+)/) || location.hash.match(/deal=([^&]+)/);
