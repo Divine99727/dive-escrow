@@ -1,1815 +1,446 @@
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+    <!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dive Escrow — Secure Peer-to-Peer & Marketplace Escrow</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Tailwind Custom Configuration -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        navy: {
-                            950: '#060E1A',
-                            900: '#0B192C',
-                            800: '#112540',
-                            700: '#1A365D',
-                        },
-                        ocean: {
-                            50: '#F0F9FF',
-                            100: '#E0F2FE',
-                            400: '#38BDF8',
-                            500: '#00A8E8',
-                            600: '#0077B6',
-                            700: '#005F92',
-                        }
-                    },
-                    boxShadow: {
-                        'soft': '0 10px 40px -10px rgba(11, 25, 44, 0.08)',
-                        'card': '0 4px 20px -2px rgba(11, 25, 44, 0.05)',
-                        'glow': '0 0 25px rgba(0, 168, 232, 0.25)',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom subtle animations and scrollbar */
-        body {
-            background-color: #F8FAFC;
-            color: #0B192C;
-            -webkit-font-smoothing: antialiased;
-        }
-        .glass-nav {
-            background: rgba(255, 255, 255, 0.88);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-        .hero-pattern {
-            background-image: radial-gradient(rgba(0, 168, 232, 0.12) 1px, transparent 1px);
-            background-size: 28px 28px;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(12px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-in {
-            animation: fadeInUp 0.35s ease-out forwards;
-        }
-        /* Custom scrollbar for clean look */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #F1F5F9; }
-        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
-        /* Hide number input arrows */
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-        input[type=number] { -moz-appearance: textfield; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DiveEscrow — Protected P2P Escrow</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --ink: #08192c;
+      --muted: #526378;
+      --line: #d9e2ec;
+      --brand: #08192c;
+      --accent: #0ea5e9;
+      --ok: #16a34a;
+      --warn: #f59e0b;
+    }
+    html, body, *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
+    }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 240px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand strong { font-size: 17px; letter-spacing: -0.02em; }
+    .brand span { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-warn { background: var(--warn); color: var(--ink); }
+    .btn-ghost { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+    main { max-width: 720px; margin: 16px auto; padding: 0 14px; display: grid; gap: 14px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 6px 20px rgba(8, 25, 44, 0.05);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+    }
+    .deal-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #fafcff;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-right: 6px;
+    }
+    .badge-ok { background: #dcfce7; color: #15803d; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    #pair-dock {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      z-index: 9999;
+      background: var(--brand);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
+      display: none;
+    }
+    #pair-dock input { color: var(--ink); padding: 8px 10px; font-size: 12px; }
+  </style>
 </head>
-<body class="font-sans antialiased selection:bg-ocean-500/20 selection:text-navy-900">
-
-    <!-- ======================== TOAST CONTAINER ======================== -->
-    <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-[100] flex flex-col gap-2.5 pointer-events-none"></div>
-
-    <!-- ======================== TOP NAVIGATION BAR ======================== -->
-    <header class="sticky top-0 z-50 glass-nav border-b border-slate-200/80 transition-all">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 sm:h-20">
-                
-                <!-- Brand Logo -->
-                <button onclick="switchView('landing')" class="flex items-center gap-2.5 group focus:outline-none">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-900 to-ocean-600 flex items-center justify-center shadow-md group-hover:shadow-glow transition-all">
-                        <!-- Minimal Water Wave + Shield SVG -->
-                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            <path d="M8 12.5c1.2-1.2 2.8-1.2 4 0s2.8 1.2 4 0" stroke="#38BDF8"/>
-                        </svg>
-                    </div>
-                    <div class="text-left">
-                        <span class="font-display font-extrabold text-xl tracking-tight text-navy-900 block leading-none">Dive<span class="text-ocean-500">Escrow</span></span>
-                        <span class="text-[10px] font-semibold tracking-wider uppercase text-slate-400">Protected P2P</span>
-                    </div>
-                </button>
-
-                <!-- Desktop Navigation Links -->
-                <nav class="hidden lg:flex items-center gap-1 bg-slate-100/80 p-1 rounded-full border border-slate-200/60">
-                    <button onclick="navigateToSection('how-it-works')" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-white transition-all">How It Works</button>
-                    <button onclick="navigateToSection('calculator')" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-white transition-all">Calculator</button>
-                    <button onclick="switchView('dashboard')" id="nav-active-deals-btn" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-white transition-all flex items-center gap-1.5">
-                        Active Deals
-                        <span id="nav-deal-count" class="bg-ocean-500 text-white text-[11px] font-bold px-1.5 py-0.5 rounded-full leading-none">4</span>
-                    </button>
-                    <button onclick="navigateToSection('security')" class="px-4 py-1.5 rounded-full text-sm font-medium text-slate-600 hover:text-navy-900 hover:bg-white transition-all">Security</button>
-                </nav>
-
-                <!-- Right Controls: Currency Switcher + Start Escrow CTA -->
-                <div class="flex items-center gap-2 sm:gap-3">
-                    <!-- Currency Switcher Pill -->
-                    <div class="hidden sm:flex items-center bg-slate-100 p-1 rounded-full border border-slate-200/80" role="group" aria-label="Currency selector">
-                        <button onclick="setCurrency('NGN')" data-curr="NGN" class="curr-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-white text-navy-900 shadow-sm">₦ NGN</button>
-                        <button onclick="setCurrency('USD')" data-curr="USD" class="curr-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all text-slate-500 hover:text-navy-900">$ USD</button>
-                        <button onclick="setCurrency('USDT')" data-curr="USDT" class="curr-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all text-slate-500 hover:text-navy-900">₮ USDT</button>
-                    </div>
-
-                    <!-- Start Escrow Button -->
-                    <button onclick="openCreateModal()" class="inline-flex items-center gap-1.5 bg-navy-900 hover:bg-navy-800 active:scale-[0.98] text-white text-sm font-semibold px-4 sm:px-5 py-2.5 rounded-full shadow-md transition-all">
-                        <span>Start Escrow</span>
-                        <svg class="w-4 h-4 text-ocean-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                    </button>
-
-                    <!-- Mobile Menu Toggle -->
-                    <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none" aria-label="Toggle menu">
-                        <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
-                        <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Mobile Dropdown Menu -->
-        <div id="mobile-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3 shadow-lg">
-            <div class="flex items-center justify-between bg-slate-100 p-1 rounded-xl">
-                <button onclick="setCurrency('NGN')" data-curr="NGN" class="curr-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-navy-900 shadow-sm">₦ NGN</button>
-                <button onclick="setCurrency('USD')" data-curr="USD" class="curr-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500">$ USD</button>
-                <button onclick="setCurrency('USDT')" data-curr="USDT" class="curr-btn flex-1 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500">₮ USDT</button>
-            </div>
-            <div class="grid grid-cols-1 gap-1">
-                <button onclick="navigateToSection('how-it-works'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">How It Works</button>
-                <button onclick="navigateToSection('calculator'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">Fee Calculator</button>
-                <button onclick="switchView('dashboard'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-ocean-600 bg-ocean-50 flex items-center justify-between">
-                    <span>My Active Deals</span>
-                    <span id="mobile-deal-count" class="bg-ocean-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">4</span>
-                </button>
-                <button onclick="openTrackModal(); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">Track a Deal ID</button>
-                <button onclick="navigateToSection('security'); toggleMobileMenu()" class="w-full text-left px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 hover:bg-slate-50">Security & Disputes</button>
-            </div>
-        </div>
-    </header>
-
-    <!-- ======================== MAIN VIEW: LANDING PAGE ======================== -->
-    <main id="view-landing" class="block">
-
-        <!-- HERO SECTION -->
-        <section class="relative overflow-hidden hero-pattern pt-12 pb-16 sm:pt-20 sm:pb-24 lg:pt-24 lg:pb-28">
-            <!-- Soft ambient gradient orbs -->
-            <div class="absolute -top-24 -right-24 w-96 h-96 bg-ocean-400/15 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute top-1/2 -left-32 w-80 h-80 bg-navy-900/5 rounded-full blur-3xl pointer-events-none"></div>
-
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-                <div class="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
-                    
-                    <!-- Hero Left Copy -->
-                    <div class="lg:col-span-7 text-center lg:text-left">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-sm mb-6">
-                            <span class="relative flex h-2.5 w-2.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                            </span>
-                            <span class="text-xs font-semibold text-slate-700">256-Bit SSL Secured • NGN, USD & USDT/BTC</span>
-                        </div>
-
-                        <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-[3.5rem] text-navy-900 leading-[1.12] tracking-tight mb-6">
-                            Trade Safely. Release Funds Only When You're <span class="text-transparent bg-clip-text bg-gradient-to-r from-ocean-600 to-ocean-400">Satisfied.</span>
-                        </h1>
-
-                        <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto lg:mx-0 mb-8">
-                            Dive Escrow acts as your trusted, neutral third party. We hold the buyer's payment securely until the seller delivers and terms are verified—eliminating scams for goods, freelance work, and crypto P2P deals across Nigeria and globally.
-                        </p>
-
-                        <!-- Dual CTAs -->
-                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 mb-10">
-                            <button onclick="openCreateModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-ocean-600 hover:bg-ocean-700 active:scale-[0.98] text-white font-semibold px-7 py-3.5 rounded-2xl shadow-lg shadow-ocean-600/25 transition-all">
-                                Start a Transaction
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                            </button>
-                            <button onclick="openTrackModal()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 border border-slate-200 text-navy-900 font-semibold px-7 py-3.5 rounded-2xl shadow-sm transition-all">
-                                <svg class="w-4 h-4 text-ocean-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
-                                Track a Deal
-                            </button>
-                        </div>
-
-                        <!-- Trust Strip -->
-                        <div class="grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 pt-6 border-t border-slate-200/80">
-                            <div>
-                                <p id="stat-volume" class="font-display font-extrabold text-xl sm:text-2xl text-navy-900">₦4.2B+</p>
-                                <p class="text-xs font-medium text-slate-500 mt-0.5">Funds Protected</p>
-                            </div>
-                            <div class="border-l border-slate-200 pl-4">
-                                <p class="font-display font-extrabold text-xl sm:text-2xl text-navy-900">99.8%</p>
-                                <p class="text-xs font-medium text-slate-500 mt-0.5">Dispute-Free</p>
-                            </div>
-                            <div class="border-l border-slate-200 pl-4">
-                                <p class="font-display font-extrabold text-xl sm:text-2xl text-emerald-600">Instant</p>
-                                <p class="text-xs font-medium text-slate-500 mt-0.5">Verified Payouts</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Hero Right: Interactive Mini-Card Preview -->
-                    <div class="lg:col-span-5">
-                        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-soft p-5 sm:p-6 relative">
-                            <!-- Card Header -->
-                            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
-                                <div>
-                                    <span class="text-[11px] font-bold uppercase tracking-wider text-ocean-600">Live Escrow Flow</span>
-                                    <h3 class="font-display font-bold text-navy-900 text-base">iPhone 15 Pro Max (256GB)</h3>
-                                </div>
-                                <span id="hero-card-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/70">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                                    In Inspection
-                                </span>
-                            </div>
-
-                            <!-- Deal Amount Box -->
-                            <div class="bg-slate-50 rounded-2xl p-4 my-4 flex items-center justify-between border border-slate-100">
-                                <div>
-                                    <p class="text-xs text-slate-500 font-medium">Secured in Dive Vault</p>
-                                    <p id="hero-card-amount" class="font-display font-extrabold text-2xl text-navy-900 mt-0.5">₦1,350,000</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-xs text-slate-500 font-medium">Deal ID</p>
-                                    <p class="font-mono text-xs font-bold text-navy-900 bg-white px-2 py-1 rounded-lg border border-slate-200 mt-0.5">DVE-8492</p>
-                                </div>
-                            </div>
-
-                            <!-- Interactive Step Timeline -->
-                            <div class="space-y-3 my-5" id="hero-timeline">
-                                <div class="flex items-start gap-3">
-                                    <div class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                    </div>
-                                    <div class="flex-1">
-                                        <p class="text-sm font-semibold text-navy-900">1. Buyer Funded Escrow</p>
-                                        <p class="text-xs text-slate-500">Verified bank transfer received via virtual account</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-start gap-3">
-                                    <div id="hero-step-2-icon" class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                                    </div>
-                                    <div class="flex-1">
-                                        <p class="text-sm font-semibold text-navy-900">2. Seller Dispatched Item</p>
-                                        <p class="text-xs text-slate-500">Tracking confirmed • Delivered to Lekki Phase 1</p>
-                                    </div>
-                                </div>
-                                <div class="flex items-start gap-3">
-                                    <div id="hero-step-3-icon" class="w-6 h-6 rounded-full bg-ocean-500 text-white flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-ocean-100">
-                                        <span class="w-2 h-2 rounded-full bg-white"></span>
-                                    </div>
-                                    <div class="flex-1">
-                                        <p id="hero-step-3-title" class="text-sm font-semibold text-navy-900">3. Buyer Inspecting (48h left)</p>
-                                        <p id="hero-step-3-desc" class="text-xs text-slate-500">Click below to simulate releasing funds</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Interactive Demo Button -->
-                            <div class="flex gap-2.5 pt-2">
-                                <button id="hero-simulate-btn" onclick="simulateHeroRelease()" class="flex-1 bg-navy-900 hover:bg-navy-800 text-white text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition-all">
-                                    Simulate Release Funds
-                                </button>
-                                <button onclick="switchView('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs sm:text-sm font-semibold py-2.5 px-4 rounded-xl transition-all">
-                                    View Dashboard
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-        </section>
-
-        <!-- HOW IT WORKS (4-STEP VISUAL FLOW) -->
-        <section id="how-it-works" class="py-16 sm:py-24 bg-white border-y border-slate-200/70">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-14">
-                    <span class="text-xs font-bold uppercase tracking-widest text-ocean-600">Simple & Transparent</span>
-                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-2">How Dive Escrow Works</h2>
-                    <p class="text-slate-600 mt-3 text-sm sm:text-base">Every transaction follows a strict, automated 4-step protection cycle designed to keep both buyer and seller 100% safe.</p>
-                </div>
-
-                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                    <!-- Step 1 -->
-                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/70 hover:border-ocean-400/60 hover:shadow-card transition-all">
-                        <div class="w-12 h-12 rounded-xl bg-navy-900 text-white flex items-center justify-center font-display font-extrabold text-lg mb-5">01</div>
-                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Agree on Terms</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Buyer or seller creates a deal specifying the amount, currency, inspection window, and clear delivery terms.</p>
-                    </div>
-                    <!-- Step 2 -->
-                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/70 hover:border-ocean-400/60 hover:shadow-card transition-all">
-                        <div class="w-12 h-12 rounded-xl bg-ocean-600 text-white flex items-center justify-center font-display font-extrabold text-lg mb-5">02</div>
-                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Buyer Funds Dive</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">The buyer deposits funds via dedicated bank transfer, card, or USDT wallet. We confirm and lock the funds safely.</p>
-                    </div>
-                    <!-- Step 3 -->
-                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/70 hover:border-ocean-400/60 hover:shadow-card transition-all">
-                        <div class="w-12 h-12 rounded-xl bg-ocean-500 text-white flex items-center justify-center font-display font-extrabold text-lg mb-5">03</div>
-                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Deliver & Inspect</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">The seller delivers the product or milestone. The buyer verifies quality within the agreed inspection window.</p>
-                    </div>
-                    <!-- Step 4 -->
-                    <div class="bg-slate-50 rounded-2xl p-6 border border-slate-200/70 hover:border-emerald-400/60 hover:shadow-card transition-all">
-                        <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center font-display font-extrabold text-lg mb-5">04</div>
-                        <h3 class="font-display font-bold text-lg text-navy-900 mb-2">Instant Release</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Once approved (or inspection expires without dispute), Dive Escrow releases the funds straight to the seller.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- INTERACTIVE ESCROW FEE CALCULATOR -->
-        <section id="calculator" class="py-16 sm:py-24">
-            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-2xl mx-auto mb-12">
-                    <span class="text-xs font-bold uppercase tracking-widest text-ocean-600">No Hidden Charges</span>
-                    <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-2">Escrow Fee Calculator</h2>
-                    <p class="text-slate-600 mt-3 text-sm sm:text-base">Estimate your transparent protection fee before starting a transaction. Switch currencies at the top anytime.</p>
-                </div>
-
-                <div class="bg-white rounded-3xl border border-slate-200 shadow-soft overflow-hidden grid md:grid-cols-12">
-                    <!-- Calculator Inputs -->
-                    <div class="md:col-span-7 p-6 sm:p-8 space-y-6">
-                        <!-- Deal Amount -->
-                        <div>
-                            <div class="flex items-center justify-between mb-2">
-                                <label for="calc-amount" class="text-sm font-semibold text-navy-900">Transaction Amount</label>
-                                <span id="calc-currency-badge" class="text-xs font-bold text-ocean-700 bg-ocean-50 px-2.5 py-0.5 rounded-full">NGN (₦)</span>
-                            </div>
-                            <div class="relative">
-                                <span id="calc-symbol" class="absolute left-4 top-1/2 -translate-y-1/2 font-display font-bold text-lg text-slate-400">₦</span>
-                                <input id="calc-amount" type="number" min="1" value="500000" oninput="updateCalculator()" class="w-full pl-10 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl font-display font-bold text-xl text-navy-900 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:bg-white transition-all">
-                            </div>
-                        </div>
-
-                        <!-- Deal Category -->
-                        <div>
-                            <label for="calc-category" class="block text-sm font-semibold text-navy-900 mb-2">Deal Category</label>
-                            <select id="calc-category" onchange="updateCalculator()" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-medium text-navy-900 focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:bg-white">
-                                <option value="Physical Goods">Physical Goods (Phones, Electronics, Luxury)</option>
-                                <option value="Digital/Services">Digital Products & Social Accounts</option>
-                                <option value="Freelance Milestones">Freelance & Software Milestones</option>
-                                <option value="Domain/Social Account">Domains & Online Businesses</option>
-                                <option value="Crypto P2P">Crypto P2P (USDT / BTC Swap)</option>
-                            </select>
-                        </div>
-
-                        <!-- Who Pays Fee -->
-                        <div>
-                            <label class="block text-sm font-semibold text-navy-900 mb-2">Who Pays the Escrow Fee?</label>
-                            <div class="grid grid-cols-3 gap-2">
-                                <button type="button" onclick="setCalcRole('buyer')" data-role="buyer" class="calc-role-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-navy-900 text-white border-navy-900">Buyer Pays</button>
-                                <button type="button" onclick="setCalcRole('seller')" data-role="seller" class="calc-role-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50">Seller Pays</button>
-                                <button type="button" onclick="setCalcRole('split')" data-role="split" class="calc-role-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50">Split 50/50</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Calculator Breakdown -->
-                    <div class="md:col-span-5 bg-navy-900 text-white p-6 sm:p-8 flex flex-col justify-between">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-ocean-400 mb-5">Payment Breakdown</p>
-
-                            <div class="space-y-4">
-                                <div class="flex items-center justify-between text-sm">
-                                    <span class="text-slate-300">Escrow Fee (<span id="calc-rate">2.0%</span>)</span>
-                                    <span id="calc-fee" class="font-semibold text-white">₦10,000</span>
-                                </div>
-                                <div class="h-px bg-white/10"></div>
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm text-slate-300">Buyer Pays</span>
-                                    <span id="calc-buyer-pays" class="font-display font-bold text-xl text-white">₦510,000</span>
-                                </div>
-                                <div class="flex items-center justify-between">
-                                    <span class="text-sm text-slate-300">Seller Receives</span>
-                                    <span id="calc-seller-gets" class="font-display font-bold text-xl text-emerald-400">₦500,000</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-8">
-                            <button onclick="createDealFromCalculator()" class="w-full bg-ocean-500 hover:bg-ocean-400 text-navy-950 font-bold py-3.5 px-5 rounded-2xl transition-all shadow-lg flex items-center justify-center gap-2">
-                                Create This Deal
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                            </button>
-                            <p class="text-[11px] text-slate-400 text-center mt-3">Tiered rates: 2.5% standard • 2.0% mid-tier • 1.5% high-value deals.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- SECURITY & DISPUTE RESOLUTION -->
-        <section id="security" class="py-16 sm:py-24 bg-white border-t border-slate-200/70">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid lg:grid-cols-12 gap-10 items-center">
-                    <div class="lg:col-span-5">
-                        <span class="text-xs font-bold uppercase tracking-widest text-ocean-600">Bank-Grade Protection</span>
-                        <h2 class="font-display font-extrabold text-3xl sm:text-4xl text-navy-900 mt-2 mb-4">Built for Maximum Trust & Zero Chargebacks.</h2>
-                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">Whether you're buying a laptop from a stranger in Ikeja or closing a $5,000 freelance contract, Dive Escrow shields both sides with automated virtual accounts and neutral dispute arbitration.</p>
-                        <button onclick="switchView('dashboard')" class="inline-flex items-center gap-2 text-sm font-bold text-ocean-600 hover:text-ocean-700">
-                            Explore the live deals dashboard
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"/></svg>
-                        </button>
-                    </div>
-                    <div class="lg:col-span-7 grid sm:grid-cols-2 gap-5">
-                        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70">
-                            <div class="w-10 h-10 rounded-xl bg-ocean-100 text-ocean-700 flex items-center justify-center mb-4">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"/></svg>
-                            </div>
-                            <h3 class="font-display font-bold text-navy-900 mb-1.5">Dedicated Virtual Accounts</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Every Naira deal generates an automated, unique bank transfer account for instant, verifiable deposit confirmation.</p>
-                        </div>
-                        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70">
-                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </div>
-                            <h3 class="font-display font-bold text-navy-900 mb-1.5">24/7 Neutral Arbitration</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">If terms aren't met, either party can open a dispute. Our resolution specialists review proof of delivery and chat logs fairly.</p>
-                        </div>
-                        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70">
-                            <div class="w-10 h-10 rounded-xl bg-navy-900/10 text-navy-900 flex items-center justify-center mb-4">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"/></svg>
-                            </div>
-                            <h3 class="font-display font-bold text-navy-900 mb-1.5">End-to-End Encryption</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">All sensitive data, settlement accounts, and agreement terms are secured with bank-grade 256-bit TLS encryption.</p>
-                        </div>
-                        <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/70">
-                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
-                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>
-                            </div>
-                            <h3 class="font-display font-bold text-navy-900 mb-1.5">Multi-Currency Support</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Seamlessly transact in Nigerian Naira (₦), US Dollars ($), and USDT/BTC with live transparent conversion.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- ======================== DASHBOARD VIEW: MY ACTIVE DEALS ======================== -->
-    <main id="view-dashboard" class="hidden min-h-[75vh] py-8 sm:py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 animate-fade-in">
-            
-            <!-- Dashboard Header -->
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
-                <div>
-                    <button onclick="switchView('landing')" class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-navy-900 mb-2">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
-                        Back to Overview
-                    </button>
-                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-navy-900">My Active Deals</h1>
-                    <p class="text-sm text-slate-500 mt-1">Click any deal below to inspect its timeline or simulate live escrow actions.</p>
-                </div>
-                <div class="flex items-center gap-2.5">
-                    <button onclick="openTrackModal()" class="bg-white hover:bg-slate-50 border border-slate-200 text-navy-900 text-sm font-semibold px-4 py-2.5 rounded-xl transition-all">
-                        Track ID
-                    </button>
-                    <button onclick="openCreateModal()" class="bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition-all flex items-center gap-1.5">
-                        <span>+ New Escrow</span>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Summary Metric Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-card">
-                    <p class="text-xs font-medium text-slate-500">Total Locked Value</p>
-                    <p id="dash-total-value" class="font-display font-extrabold text-xl sm:text-2xl text-navy-900 mt-1">₦0</p>
-                </div>
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-card">
-                    <p class="text-xs font-medium text-slate-500">Active Deals</p>
-                    <p id="dash-active-count" class="font-display font-extrabold text-xl sm:text-2xl text-ocean-600 mt-1">0</p>
-                </div>
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-card">
-                    <p class="text-xs font-medium text-slate-500">In Dispute</p>
-                    <p id="dash-dispute-count" class="font-display font-extrabold text-xl sm:text-2xl text-rose-600 mt-1">0</p>
-                </div>
-                <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-card">
-                    <p class="text-xs font-medium text-slate-500">Completed</p>
-                    <p id="dash-completed-count" class="font-display font-extrabold text-xl sm:text-2xl text-emerald-600 mt-1">0</p>
-                </div>
-            </div>
-
-            <!-- Filter Tabs -->
-            <div class="flex items-center gap-2 overflow-x-auto pb-2 mb-6">
-                <button onclick="setDealFilter('ALL')" data-filter="ALL" class="deal-filter-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all bg-navy-900 text-white">All Deals</button>
-                <button onclick="setDealFilter('Awaiting Funding')" data-filter="Awaiting Funding" class="deal-filter-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Awaiting Funding</button>
-                <button onclick="setDealFilter('Funded - In Inspection')" data-filter="Funded - In Inspection" class="deal-filter-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">In Inspection</button>
-                <button onclick="setDealFilter('Dispute Review')" data-filter="Dispute Review" class="deal-filter-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Dispute Review</button>
-                <button onclick="setDealFilter('Completed')" data-filter="Completed" class="deal-filter-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all bg-white border border-slate-200 text-slate-600 hover:bg-slate-50">Completed</button>
-            </div>
-
-            <!-- Deals List + Inspector Panel Grid -->
-            <div class="grid lg:grid-cols-12 gap-6 items-start">
-                <!-- Left: Deals Cards -->
-                <div id="deals-list-container" class="lg:col-span-7 space-y-3.5">
-                    <!-- Populated dynamically by JS -->
-                </div>
-
-                <!-- Right: Live Deal Detail Inspector -->
-                <div id="deal-inspector" class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-soft p-6 sticky top-24">
-                    <!-- Populated dynamically by JS -->
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <!-- ======================== FOOTER ======================== -->
-    <footer class="bg-navy-900 text-slate-300 py-12 border-t border-navy-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-6">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-xl bg-ocean-500 flex items-center justify-center">
-                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            <path d="M8 12.5c1.2-1.2 2.8-1.2 4 0s2.8 1.2 4 0" stroke="#0B192C"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <span class="font-display font-extrabold text-lg text-white">Dive<span class="text-ocean-400">Escrow</span></span>
-                        <p class="text-[11px] text-slate-400">Secure P2P & Marketplace Escrow • Lagos, Nigeria</p>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center justify-center gap-6 text-xs font-medium text-slate-400">
-                    <button onclick="navigateToSection('how-it-works')" class="hover:text-white transition-colors">How It Works</button>
-                    <button onclick="navigateToSection('calculator')" class="hover:text-white transition-colors">Fee Calculator</button>
-                    <button onclick="switchView('dashboard')" class="hover:text-white transition-colors">Active Deals</button>
-                    <button onclick="openTrackModal()" class="hover:text-white transition-colors">Track a Deal</button>
-                    <button onclick="navigateToSection('security')" class="hover:text-white transition-colors">Security</button>
-                </div>
-                <p class="text-xs text-slate-500">© 2026 Dive Escrow. All rights reserved.</p>
-            </div>
-        </div>
-    </footer>
-
-    <!-- ======================== MODAL: CREATE ESCROW DEAL ======================== -->
-    <div id="modal-create" class="fixed inset-0 z-[70] hidden items-center justify-center bg-navy-950/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200 animate-fade-in">
-            
-            <!-- Modal Header -->
-            <div class="flex items-center justify-between px-6 py-5 border-b border-slate-100 sticky top-0 bg-white z-10">
-                <div>
-                    <h2 class="font-display font-bold text-xl text-navy-900">Start New Escrow Deal</h2>
-                    <p class="text-xs text-slate-500">Generates a unique ID & shareable invite link.</p>
-                </div>
-                <button onclick="closeCreateModal()" class="p-2 rounded-xl text-slate-400 hover:text-navy-900 hover:bg-slate-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-
-            <!-- Form View -->
-            <form id="create-deal-form" onsubmit="handleCreateDeal(event)" class="p-6 space-y-4">
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Deal Title *</label>
-                    <input id="deal-title" type="text" required placeholder="e.g., MacBook Pro M3 Sale or Logo Design" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:bg-white">
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">My Role</label>
-                        <select id="deal-role" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                            <option value="Buyer">I am the Buyer</option>
-                            <option value="Seller">I am the Seller</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Category</label>
-                        <select id="deal-category" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                            <option value="Physical Goods">Physical Goods</option>
-                            <option value="Digital/Services">Digital/Services</option>
-                            <option value="Freelance Milestones">Freelance Milestones</option>
-                            <option value="Domain/Social Account">Domain/Social Account</option>
-                            <option value="Crypto P2P">Crypto P2P</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-3 gap-3">
-                    <div class="col-span-2">
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Amount *</label>
-                        <input id="deal-amount" type="number" min="1" required placeholder="500000" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Currency</label>
-                        <select id="deal-currency" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                            <option value="NGN">NGN (₦)</option>
-                            <option value="USD">USD ($)</option>
-                            <option value="USDT">USDT (₮)</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Counterparty Contact *</label>
-                        <input id="deal-counterparty" type="text" required placeholder="Email or WhatsApp" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Inspection Window</label>
-                        <select id="deal-inspection" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500">
-                            <option value="1 Day">1 Day (24 hrs)</option>
-                            <option value="3 Days" selected>3 Days (72 hrs)</option>
-                            <option value="7 Days">7 Days</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Brief Agreement Terms *</label>
-                    <textarea id="deal-terms" rows="2" required placeholder="e.g., Item must be factory sealed with valid receipt. Buyer inspects within 3 days of delivery." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:bg-white"></textarea>
-                </div>
-
-                <button type="submit" class="w-full bg-navy-900 hover:bg-navy-800 text-white font-bold py-3.5 rounded-2xl shadow-md transition-all">
-                    Create Escrow & Generate Invite Link
-                </button>
-            </form>
-
-            <!-- Success Invite View (Hidden initially) -->
-            <div id="create-deal-success" class="hidden p-6 text-center space-y-5">
-                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                    <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                </div>
-                <div>
-                    <h3 class="font-display font-extrabold text-2xl text-navy-900">Deal Created!</h3>
-                    <p class="text-sm text-slate-500 mt-1">Your escrow deal <span id="created-deal-id" class="font-mono font-bold text-navy-900">DVE-0000</span> is now live.</p>
-                </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center gap-2">
-                    <input id="created-invite-link" type="text" readonly class="flex-1 bg-transparent text-xs font-mono text-slate-700 focus:outline-none truncate">
-                    <button onclick="copyInviteLink()" class="bg-ocean-600 hover:bg-ocean-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-all shrink-0">
-                        Copy Link
-                    </button>
-                </div>
-                <div class="flex gap-2.5">
-                    <button onclick="closeCreateModal(); switchView('dashboard')" class="flex-1 bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold py-3 rounded-xl">View in Dashboard</button>
-                    <button onclick="closeCreateModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold px-5 py-3 rounded-xl">Done</button>
-                </div>
-            </div>
-        </div>
+<body>
+  <header>
+    <div class="brand">
+      <strong>DiveEscrow</strong>
+      <span>PROTECTED P2P</span>
     </div>
-
-    <!-- ======================== MODAL: TRACK A DEAL ======================== -->
-    <div id="modal-track" class="fixed inset-0 z-[70] hidden items-center justify-center bg-navy-950/60 backdrop-blur-sm p-4">
-        <div class="bg-white rounded-3xl w-full max-w-md shadow-2xl border border-slate-200 p-6 animate-fade-in">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="font-display font-bold text-xl text-navy-900">Track an Escrow Deal</h2>
-                <button onclick="closeTrackModal()" class="p-2 rounded-xl text-slate-400 hover:text-navy-900 hover:bg-slate-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-            </div>
-            <p class="text-sm text-slate-500 mb-4">Enter a Deal ID (e.g., <button type="button" onclick="document.getElementById('track-input').value='DVE-8492'" class="font-mono font-bold text-ocean-600 underline">DVE-8492</button> or <button type="button" onclick="document.getElementById('track-input').value='DVE-5104'" class="font-mono font-bold text-ocean-600 underline">DVE-5104</button>) to inspect its live status.</p>
-            <form onsubmit="handleTrackDeal(event)" class="space-y-3">
-                <input id="track-input" type="text" required placeholder="DVE-XXXX" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-mono font-bold text-center text-lg uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-ocean-500 focus:bg-white">
-                <p id="track-error" class="text-xs text-rose-600 font-semibold hidden text-center">No deal found with that ID. Try DVE-8492.</p>
-                <button type="submit" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-bold py-3 rounded-2xl shadow-md transition-all">
-                    Find Deal
-                </button>
-            </form>
-        </div>
+    <div class="row" style="margin:0;">
+      <button class="btn btn-ghost" type="button" onclick="switchView('create')">Create</button>
+      <button class="btn btn-primary" type="button" onclick="switchView('dashboard')">Dashboard</button>
     </div>
-
-    <!-- ======================== JAVASCRIPT APPLICATION LOGIC ======================== -->
-    <script>
-        // Currency exchange rates relative to NGN
-        const RATES = {
-            NGN: { symbol: '₦', label: 'NGN (₦)', rateFromNGN: 1, decimals: 0 },
-            USD: { symbol: '$', label: 'USD ($)', rateFromNGN: 1 / 1600, decimals: 2 },
-            USDT: { symbol: '₮', label: 'USDT (₮)', rateFromNGN: 1 / 1600, decimals: 2 }
-        };
-
-        // App State
-        let currentCurrency = 'NGN';
-        let calcRole = 'buyer';
-        let currentFilter = 'ALL';
-        let selectedDealId = 'DVE-8492';
-
-        // Realistic Sample Deals (base amounts stored in NGN for seamless cross-currency conversion)
-        let deals = [
-            {
-                id: 'DVE-8492',
-                title: 'iPhone 15 Pro Max (256GB Natural Titanium)',
-                category: 'Physical Goods',
-                role: 'Buyer',
-                counterparty: 'tunde.gadgets@gmail.com',
-                amountNGN: 1350000,
-                inspection: '3 Days',
-                status: 'Funded - In Inspection',
-                createdAt: 'Today, 09:14 AM',
-                terms: 'Brand new sealed UK-used grade A+. Battery health must be 98%+ with no screen replacement.',
-                virtualAccount: 'Wema Bank • 8840129481'
-            },
-            {
-                id: 'DVE-5104',
-                title: 'TikTok Shop Supplier Bulk Order (120 Units)',
-                category: 'Physical Goods',
-                role: 'Buyer',
-                counterparty: '+234 803 442 9910',
-                amountNGN: 2400000,
-                inspection: '7 Days',
-                status: 'Awaiting Funding',
-                createdAt: 'Yesterday, 04:32 PM',
-                terms: '120 wireless earbuds inspected at Lagos warehouse prior to release.',
-                virtualAccount: 'Wema Bank • 8840912044'
-            },
-            {
-                id: 'DVE-3391',
-                title: 'Freelance Web Dev — E-commerce Milestone 2',
-                category: 'Freelance Milestones',
-                role: 'Seller',
-                counterparty: 'chidi.studio@gmail.com',
-                amountNGN: 800000,
-                inspection: '3 Days',
-                status: 'Dispute Review',
-                createdAt: 'Dec 26, 2026',
-                terms: 'Responsive checkout integration, Paystack webhook setup, and mobile QA fixes.',
-                virtualAccount: 'Providus • 5401928374'
-            },
-            {
-                id: 'DVE-1920',
-                title: 'USDT P2P Swap (1,000 USDT)',
-                category: 'Crypto P2P',
-                role: 'Buyer',
-                counterparty: '@kemi_fx_otc',
-                amountNGN: 1600000,
-                inspection: '1 Day',
-                status: 'Completed',
-                createdAt: 'Dec 24, 2026',
-                terms: 'TRC-20 network transfer verified via TronScan hash before NGN release.',
-                virtualAccount: 'Wema Bank • 8840551822'
-            }
-        ];
-
-        // ---- Utility: Format Currency ----
-        function formatMoney(amountNGN, currency = currentCurrency) {
-            const cfg = RATES[currency];
-            const converted = amountNGN * cfg.rateFromNGN;
-            return cfg.symbol + converted.toLocaleString('en-US', {
-                minimumFractionDigits: cfg.decimals,
-                maximumFractionDigits: cfg.decimals
-            });
-        }
-
-        function formatRaw(value, currency = currentCurrency) {
-            const cfg = RATES[currency];
-            return cfg.symbol + Number(value).toLocaleString('en-US', {
-                minimumFractionDigits: cfg.decimals,
-                maximumFractionDigits: cfg.decimals
-            });
-        }
-
-        // ---- Utility: Toast Notification ----
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                success: 'bg-emerald-600 text-white',
-                error: 'bg-rose-600 text-white',
-                warning: 'bg-amber-500 text-navy-950',
-                info: 'bg-navy-900 text-white'
-            };
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl text-sm font-semibold animate-fade-in ${colors[type] || colors.info}`;
-            el.innerHTML = `<span>${message}</span>`;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                el.style.transform = 'translateY(8px)';
-                el.style.transition = 'all 0.25s ease';
-                setTimeout(() => el.remove(), 260);
-            }, 3200);
-        }
-
-        // ---- Navigation & Views ----
-        function switchView(view) {
-            const landing = document.getElementById('view-landing');
-            const dashboard = document.getElementById('view-dashboard');
-            const navBtn = document.getElementById('nav-active-deals-btn');
-
-            if (view === 'dashboard') {
-                landing.classList.add('hidden');
-                dashboard.classList.remove('hidden');
-                navBtn.classList.add('bg-white', 'text-navy-900', 'shadow-sm');
-                renderDashboard();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                dashboard.classList.add('hidden');
-                landing.classList.remove('hidden');
-                navBtn.classList.remove('bg-white', 'text-navy-900', 'shadow-sm');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
-        }
-
-        function navigateToSection(id) {
-            const landing = document.getElementById('view-landing');
-            if (landing.classList.contains('hidden')) {
-                switchView('landing');
-                setTimeout(() => {
-                    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-                }, 100);
-            } else {
-                document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-            }
-        }
-
-        function toggleMobileMenu() {
-            const menu = document.getElementById('mobile-menu');
-            const openIcon = document.getElementById('menu-icon-open');
-            const closeIcon = document.getElementById('menu-icon-close');
-            const isHidden = menu.classList.contains('hidden');
-            menu.classList.toggle('hidden', !isHidden);
-            openIcon.classList.toggle('hidden', isHidden);
-            closeIcon.classList.toggle('hidden', !isHidden);
-        }
-
-        // ---- Currency Switcher ----
-        function setCurrency(curr) {
-            currentCurrency = curr;
-            document.querySelectorAll('.curr-btn').forEach(btn => {
-                if (btn.dataset.curr === curr) {
-                    btn.className = 'curr-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all bg-white text-navy-900 shadow-sm';
-                } else {
-                    btn.className = 'curr-btn px-2.5 py-1 rounded-full text-xs font-bold transition-all text-slate-500 hover:text-navy-900';
-                }
-            });
-
-            // Update Hero Stats & Mini Card
-            const volumeMap = { NGN: '₦4.2B+', USD: '$2.6M+', USDT: '₮2.6M+' };
-            document.getElementById('stat-volume').textContent = volumeMap[curr];
-            document.getElementById('hero-card-amount').textContent = formatMoney(1350000, curr);
-
-            // Update Calculator defaults cleanly
-            const defaultCalcVal = curr === 'NGN' ? 500000 : 500;
-            document.getElementById('calc-amount').value = defaultCalcVal;
-            document.getElementById('calc-symbol').textContent = RATES[curr].symbol;
-            document.getElementById('calc-currency-badge').textContent = RATES[curr].label;
-            updateCalculator();
-
-            // Re-render dashboard if open
-            renderDashboard();
-            showToast(`Currency switched to ${RATES[curr].label}`, 'info');
-        }
-
-        // ---- Hero Live Card Simulation ----
-        let heroReleased = false;
-        function simulateHeroRelease() {
-            const badge = document.getElementById('hero-card-badge');
-            const step3Icon = document.getElementById('hero-step-3-icon');
-            const step3Title = document.getElementById('hero-step-3-title');
-            const step3Desc = document.getElementById('hero-step-3-desc');
-            const btn = document.getElementById('hero-simulate-btn');
-
-            if (!heroReleased) {
-                heroReleased = true;
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/70';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Completed`;
-                step3Icon.className = 'w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5';
-                step3Icon.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`;
-                step3Title.textContent = '3. Funds Released Instantly';
-                step3Desc.textContent = 'Seller payout settled via Dive Escrow Vault';
-                btn.textContent = 'Reset Demo';
-                showToast('Demo: Funds released to seller instantly!', 'success');
-            } else {
-                heroReleased = false;
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200/70';
-                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> In Inspection`;
-                step3Icon.className = 'w-6 h-6 rounded-full bg-ocean-500 text-white flex items-center justify-center shrink-0 mt-0.5 ring-4 ring-ocean-100';
-                step3Icon.innerHTML = `<span class="w-2 h-2 rounded-full bg-white"></span>`;
-                step3Title.textContent = '3. Buyer Inspecting (48h left)';
-                step3Desc.textContent = 'Click below to simulate releasing funds';
-                btn.textContent = 'Simulate Release Funds';
-            }
-        }
-
-        // ---- Interactive Fee Calculator ----
-        function setCalcRole(role) {
-            calcRole = role;
-            document.querySelectorAll('.calc-role-btn').forEach(btn => {
-                if (btn.dataset.role === role) {
-                    btn.className = 'calc-role-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-navy-900 text-white border-navy-900';
-                } else {
-                    btn.className = 'calc-role-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold border transition-all bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
-                }
-            });
-            updateCalculator();
-        }
-
-        function getTieredFeeRate(amount, currency) {
-            const amountInNGN = currency === 'NGN' ? amount : amount * 1600;
-            if (amountInNGN >= 2000000) return 0.015; // 1.5%
-            if (amountInNGN >= 500000) return 0.020;  // 2.0%
-            return 0.025; // 2.5%
-        }
-
-        function updateCalculator() {
-            const amount = Math.max(0, parseFloat(document.getElementById('calc-amount').value) || 0);
-            const rate = getTieredFeeRate(amount, currentCurrency);
-            const fee = amount * rate;
-
-            let buyerPays = amount;
-            let sellerGets = amount;
-
-            if (calcRole === 'buyer') {
-                buyerPays = amount + fee;
-            } else if (calcRole === 'seller') {
-                sellerGets = Math.max(0, amount - fee);
-            } else {
-                buyerPays = amount + fee / 2;
-                sellerGets = Math.max(0, amount - fee / 2);
-            }
-
-            document.getElementById('calc-rate').textContent = (rate * 100).toFixed(1) + '%';
-            document.getElementById('calc-fee').textContent = formatRaw(fee);
-            document.getElementById('calc-buyer-pays').textContent = formatRaw(buyerPays);
-            document.getElementById('calc-seller-gets').textContent = formatRaw(sellerGets);
-        }
-
-        function createDealFromCalculator() {
-            const amount = document.getElementById('calc-amount').value;
-            const category = document.getElementById('calc-category').value;
-            openCreateModal();
-            document.getElementById('deal-amount').value = amount;
-            document.getElementById('deal-category').value = category;
-            document.getElementById('deal-currency').value = currentCurrency;
-            if (calcRole === 'seller') {
-                document.getElementById('deal-role').value = 'Seller';
-            } else {
-                document.getElementById('deal-role').value = 'Buyer';
-            }
-        }
-
-        // ---- Status Badge Styling ----
-        function getStatusBadgeClass(status) {
-            switch (status) {
-                case 'Awaiting Funding':
-                    return 'bg-slate-100 text-slate-700 border-slate-200';
-                case 'Funded - In Inspection':
-                    return 'bg-amber-50 text-amber-700 border-amber-200';
-                case 'Dispute Review':
-                    return 'bg-rose-50 text-rose-700 border-rose-200';
-                case 'Completed':
-                    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
-                default:
-                    return 'bg-slate-100 text-slate-700 border-slate-200';
-            }
-        }
-
-        // ---- Dashboard Rendering & Live Actions ----
-        function setDealFilter(filter) {
-            currentFilter = filter;
-            document.querySelectorAll('.deal-filter-btn').forEach(btn => {
-                if (btn.dataset.filter === filter) {
-                    btn.className = 'deal-filter-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all bg-navy-900 text-white';
-                } else {
-                    btn.className = 'deal-filter-btn whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all bg-white border border-slate-200 text-slate-600 hover:bg-slate-50';
-                }
-            });
-            renderDashboard();
-        }
-
-        function selectDeal(id) {
-            selectedDealId = id;
-            renderDashboard();
-        }
-
-        function updateDealStatus(id, newStatus, toastMsg, toastType = 'success') {
-            const deal = deals.find(d => d.id === id);
-            if (!deal) return;
-            deal.status = newStatus;
-            renderDashboard();
-            showToast(toastMsg, toastType);
-        }
-
-        function renderDashboard() {
-            // Update nav counters
-            const count = deals.length;
-            document.getElementById('nav-deal-count').textContent = count;
-            document.getElementById('mobile-deal-count').textContent = count;
-
-            // Update summary metrics
-            const totalLockedNGN = deals
-                .filter(d => d.status !== 'Completed')
-                .reduce((sum, d) => sum + d.amountNGN, 0);
-            const activeCount = deals.filter(d => d.status === 'Awaiting Funding' || d.status === 'Funded - In Inspection').length;
-            const disputeCount = deals.filter(d => d.status === 'Dispute Review').length;
-            const completedCount = deals.filter(d => d.status === 'Completed').length;
-
-            document.getElementById('dash-total-value').textContent = formatMoney(totalLockedNGN);
-            document.getElementById('dash-active-count').textContent = activeCount;
-            document.getElementById('dash-dispute-count').textContent = disputeCount;
-            document.getElementById('dash-completed-count').textContent = completedCount;
-
-            // Filtered Deals List
-            const filtered = currentFilter === 'ALL' ? deals : deals.filter(d => d.status === currentFilter);
-            const listEl = document.getElementById('deals-list-container');
-
-            if (filtered.length === 0) {
-                listEl.innerHTML = `
-                    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center">
-                        <p class="text-sm font-semibold text-navy-900">No deals match this filter.</p>
-                        <button onclick="setDealFilter('ALL')" class="text-xs font-bold text-ocean-600 mt-2 hover:underline">Show all deals</button>
-                    </div>
-                `;
-            } else {
-                listEl.innerHTML = filtered.map(deal => {
-                    const isSelected = deal.id === selectedDealId;
-                    return `
-                        <button onclick="selectDeal('${deal.id}')" class="w-full text-left bg-white rounded-2xl p-4 sm:p-5 border transition-all ${isSelected ? 'border-ocean-500 ring-2 ring-ocean-500/20 shadow-md' : 'border-slate-200 hover:border-slate-300 shadow-card'}">
-                            <div class="flex items-start justify-between gap-3">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 mb-1">
-                                        <span class="font-mono text-[11px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">${deal.id}</span>
-                                        <span class="text-[11px] font-semibold text-slate-400">${deal.category}</span>
-                                    </div>
-                                    <h3 class="font-display font-bold text-navy-900 text-sm sm:text-base truncate">${deal.title}</h3>
-                                    <p class="text-xs text-slate-500 mt-1">Role: <span class="font-semibold text-slate-700">${deal.role}</span> • With ${deal.counterparty}</p>
-                                </div>
-                                <div class="text-right shrink-0">
-                                    <p class="font-display font-extrabold text-base sm:text-lg text-navy-900">${formatMoney(deal.amountNGN)}</p>
-                                    <span class="inline-flex mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getStatusBadgeClass(deal.status)}">${deal.status}</span>
-                                </div>
-                            </div>
-                        </button>
-                    `;
-                }).join('');
-            }
-
-            // Right Inspector Panel
-            const activeDeal = deals.find(d => d.id === selectedDealId) || deals[0];
-            const inspector = document.getElementById('deal-inspector');
-            if (!activeDeal) {
-                inspector.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Select a deal to view details.</p>`;
-                return;
-            }
-
-            // Build contextual action buttons based on status
-            let actionsHTML = '';
-            if (activeDeal.status === 'Awaiting Funding') {
-                actionsHTML = `
-                    <button onclick="updateDealStatus('${activeDeal.id}', 'Funded - In Inspection', 'Escrow funded! Funds are now locked safely.', 'success')" class="w-full bg-ocean-600 hover:bg-ocean-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm transition-all">
-                        Simulate Buyer Funding
-                    </button>
-                `;
-            } else if (activeDeal.status === 'Funded - In Inspection') {
-                actionsHTML = `
-                    <button onclick="updateDealStatus('${activeDeal.id}', 'Completed', 'Funds released! Seller payout completed.', 'success')" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold py-3 rounded-xl shadow-sm transition-all">
-                        Confirm & Release Funds
-                    </button>
-                    <button onclick="updateDealStatus('${activeDeal.id}', 'Dispute Review', 'Dispute opened. Arbitration team notified.', 'warning')" class="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold py-2.5 rounded-xl transition-all">
-                        Open Dispute
-                    </button>
-                `;
-            } else if (activeDeal.status === 'Dispute Review') {
-                actionsHTML = `
-                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 mb-2">
-                        <strong>Arbitration Active:</strong> A Dive specialist is reviewing delivery proof and chat logs.
-                    </div>
-                    <button onclick="updateDealStatus('${activeDeal.id}', 'Completed', 'Dispute resolved and funds released.', 'success')" class="w-full bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold py-2.5 rounded-xl transition-all">
-                        Mark Dispute Resolved
-                    </button>
-                `;
-            } else {
-                actionsHTML = `
-                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-800 text-center font-semibold">
-                        Transaction Completed & Settled
-                    </div>
-                `;
-            }
-
-            inspector.innerHTML = `
-                <div class="flex items-start justify-between gap-2 pb-4 border-b border-slate-100">
-                    <div>
-                        <span class="font-mono text-xs font-bold text-ocean-600">${activeDeal.id}</span>
-                        <h2 class="font-display font-bold text-lg text-navy-900 leading-snug mt-0.5">${activeDeal.title}</h2>
-                    </div>
-                    <span class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold border ${getStatusBadgeClass(activeDeal.status)}">${activeDeal.status}</span>
-                </div>
-
-                <div class="bg-slate-50 rounded-2xl p-4 my-4 border border-slate-100 flex items-center justify-between">
-                    <div>
-                        <p class="text-[11px] font-medium text-slate-500">Escrow Amount</p>
-                        <p class="font-display font-extrabold text-2xl text-navy-900">${formatMoney(activeDeal.amountNGN)}</p>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-[11px] font-medium text-slate-500">Inspection</p>
-                        <p class="text-sm font-bold text-navy-900">${activeDeal.inspection}</p>
-                    </div>
-                </div>
-
-                <div class="space-y-3 text-xs mb-5">
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500">Counterparty</span>
-                        <span class="font-semibold text-navy-900 truncate">${activeDeal.counterparty}</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500">Virtual Funding Acct</span>
-                        <span class="font-mono font-semibold text-navy-900">${activeDeal.virtualAccount}</span>
-                    </div>
-                    <div class="flex justify-between gap-2">
-                        <span class="text-slate-500">Created</span>
-                        <span class="font-semibold text-navy-900">${activeDeal.createdAt}</span>
-                    </div>
-                    <div class="pt-2 border-t border-slate-100">
-                        <p class="text-slate-500 mb-1">Agreed Terms</p>
-                        <p class="text-slate-700 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">${activeDeal.terms}</p>
-                    </div>
-                </div>
-
-                <div class="space-y-2.5">
-                    ${actionsHTML}
-                </div>
-            `;
-        }
-
-        // ---- Modals: Create Deal ----
-        function openCreateModal() {
-            document.getElementById('create-deal-form').classList.remove('hidden');
-            document.getElementById('create-deal-success').classList.add('hidden');
-            document.getElementById('deal-currency').value = currentCurrency;
-            const modal = document.getElementById('modal-create');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeCreateModal() {
-            const modal = document.getElementById('modal-create');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function handleCreateDeal(e) {
-            e.preventDefault();
-            const title = document.getElementById('deal-title').value.trim();
-            const role = document.getElementById('deal-role').value;
-            const category = document.getElementById('deal-category').value;
-            const rawAmount = parseFloat(document.getElementById('deal-amount').value);
-            const curr = document.getElementById('deal-currency').value;
-            const counterparty = document.getElementById('deal-counterparty').value.trim();
-            const inspection = document.getElementById('deal-inspection').value;
-            const terms = document.getElementById('deal-terms').value.trim();
-
-            const amountNGN = curr === 'NGN' ? rawAmount : rawAmount * 1600;
-            const newId = 'DVE-' + Math.floor(1000 + Math.random() * 9000);
-
-            const newDeal = {
-                id: newId,
-                title,
-                category,
-                role,
-                counterparty,
-                amountNGN,
-                inspection,
-                status: 'Awaiting Funding',
-                createdAt: 'Just now',
-                terms,
-                virtualAccount: 'Wema Bank • 8840' + Math.floor(100000 + Math.random() * 900000)
-            };
-
-            deals.unshift(newDeal);
-            selectedDealId = newId;
-            renderDashboard();
-
-            // Show Success Screen
-            document.getElementById('create-deal-form').classList.add('hidden');
-            document.getElementById('create-deal-success').classList.remove('hidden');
-            document.getElementById('created-deal-id').textContent = newId;
-            document.getElementById('created-invite-link').value = `https://diveescrow.ng/deal/${newId}`;
-            document.getElementById('create-deal-form').reset();
-
-            showToast(`Deal ${newId} created successfully!`, 'success');
-        }
-
-        function copyInviteLink() {
-            const input = document.getElementById('created-invite-link');
-            input.select();
-            input.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                showToast('Invite link copied to clipboard!', 'success');
-            } catch (err) {
-                showToast('Please copy the link manually.', 'warning');
-            }
-        }
-
-        // ---- Modals: Track Deal ----
-        function openTrackModal() {
-            document.getElementById('track-error').classList.add('hidden');
-            document.getElementById('track-input').value = '';
-            const modal = document.getElementById('modal-track');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('track-input').focus(), 100);
-        }
-
-        function closeTrackModal() {
-            const modal = document.getElementById('modal-track');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function handleTrackDeal(e) {
-            e.preventDefault();
-            const query = document.getElementById('track-input').value.trim().toUpperCase();
-            const found = deals.find(d => d.id.toUpperCase() === query);
-            if (!found) {
-                document.getElementById('track-error').classList.remove('hidden');
-                return;
-            }
-            closeTrackModal();
-            selectedDealId = found.id;
-            currentFilter = 'ALL';
-            switchView('dashboard');
-            showToast(`Loaded deal ${found.id}`, 'info');
-        }
-
-        // ---- Close modals on backdrop click ----
-        window.addEventListener('click', (e) => {
-            if (e.target.id === 'modal-create') closeCreateModal();
-            if (e.target.id === 'modal-track') closeTrackModal();
-        });
-
-        // ---- Initialize App ----
-        window.onload = function () {
-            updateCalculator();
-            renderDashboard();
-        };
-    </script> 
-    <script>
-(() => {
-  const STORAGE_KEY = 'dive_escrow_deals_v1';
-
-  const loadDeals = () => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const saveDeals = (deals) => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(deals));
-    } catch (err) {
-      console.warn('Could not save deals to localStorage:', err);
-    }
-  };
-
-  const encodeDealPayload = (deal) => {
-    const json = JSON.stringify(deal);
-    const bytes = new TextEncoder().encode(json);
-    let bin = '';
-    bytes.forEach((b) => { bin += String.fromCharCode(b); });
-    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  };
-
-  const decodeDealPayload = (token) => {
-    try {
-      const base64 = token.replace(/-/g, '+').replace(/_/g, '/');
-      const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4);
-      const bin = atob(padded);
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      return JSON.parse(new TextDecoder().decode(bytes));
-    } catch {
-      return null;
-    }
-  };
-
-  const buildInviteLink = (deal) => {
-    const url = new URL(window.location.href.split('?')[0]);
-    url.searchParams.set('deal', encodeDealPayload(deal));
-    return url.toString();
-  };
-
-  const upsertDeal = (deal) => {
-    const deals = loadDeals();
-    const idx = deals.findIndex((d) => d.id === deal.id);
-    if (idx >= 0) {
-      deals[idx] = { ...deals[idx], ...deal, updatedAt: new Date().toISOString() };
-    } else {
-      deals.unshift({ ...deal, createdAt: new Date().toISOString() });
-    }
-    saveDeals(deals);
-    return deals;
-  };
-
-  const transitionDealStatus = (dealId, nextStatus, actorRole = 'seller') => {
-    const deals = loadDeals();
-    const deal = deals.find((d) => d.id === dealId);
-    if (!deal) return null;
-
-    const allowed = {
-      pending_acceptance: ['accepted', 'disputed'],
-      accepted: ['funded', 'disputed'],
-      funded: ['delivered', 'disputed'],
-      delivered: ['released', 'disputed'],
-      disputed: ['released', 'refunded'],
-      released: [],
-      refunded: []
-    };
-
-    if (!allowed[deal.status]?.includes(nextStatus)) return deal;
-
-    deal.status = nextStatus;
-    if (nextStatus === 'accepted') deal.sellerAccepted = true;
-    deal.history = deal.history || [];
-    deal.history.push({
-      status: nextStatus,
-      actorRole,
-      at: new Date().toISOString()
-    });
-
-    saveDeals(deals);
-    return deal;
-  };
-
-  const escapeHtml = (str) => String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
-  const renderInviteModal = (deal) => {
-    document.getElementById('dive-invite-modal')?.remove();
-
-    const modal = document.createElement('div');
-    modal.id = 'dive-invite-modal';
-    modal.className = 'fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4';
-    modal.innerHTML = `
-      <div class="w-full max-w-md rounded-2xl bg-white p-5 text-slate-900 shadow-xl">
-        <div class="flex items-start justify-between gap-3">
+  </header>
+
+  <main>
+    <section id="view-create" class="card">
+      <h2 style="margin:0 0 6px;">Create &amp; Pair Escrow Deal</h2>
+      <p class="muted" style="margin:0 0 12px;">Creates a deal in <code>dive_escrow_deals_v1</code> and generates a shareable <code>?deal=</code> link.</p>
+      <form id="create-form">
+        <div class="grid-2">
           <div>
-            <p class="text-xs font-semibold uppercase tracking-wide text-sky-600">Escrow Invite</p>
-            <h3 class="text-lg font-bold">${escapeHtml(deal.title || 'Untitled Deal')}</h3>
-            <p class="text-xs text-slate-500">ID: ${escapeHtml(deal.id)} · Status: <strong>${escapeHtml(deal.status)}</strong></p>
+            <label for="deal-id">Deal ID</label>
+            <input id="deal-id" value="DVE-8492" required />
           </div>
-          <button id="close-invite-modal" class="rounded-lg px-2 py-1 text-slate-500 hover:bg-slate-100">✕</button>
+          <div>
+            <label for="deal-amount">Amount (e.g. ₦1,350,000)</label>
+            <input id="deal-amount" value="₦1,350,000" required />
+          </div>
         </div>
+        <div style="margin-top:10px;">
+          <label for="deal-title">Item / Service Title</label>
+          <input id="deal-title" value="iPhone 15 Pro Max (256GB)" required />
+        </div>
+        <div class="grid-2" style="margin-top:10px;">
+          <div>
+            <label for="deal-role">Your Role</label>
+            <select id="deal-role">
+              <option value="buyer">Buyer</option>
+              <option value="seller">Seller</option>
+            </select>
+          </div>
+          <div>
+            <label for="deal-dest">Delivery Destination</label>
+            <input id="deal-dest" value="Lekki Phase 1, Lagos" />
+          </div>
+        </div>
+        <div class="row">
+          <button class="btn btn-accent" type="submit">Create &amp; Copy Pair Link</button>
+        </div>
+      </form>
+      <div id="create-status" class="muted" style="margin-top:10px;"></div>
+    </section>
 
-        <div class="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 text-sm">
-          <div class="flex justify-between"><span class="text-slate-500">Amount</span><strong>${escapeHtml(deal.currency || 'NGN')} ${Number(deal.amount || 0).toLocaleString()}</strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Inspection</span><span>${escapeHtml(deal.inspectionWindow || '3 Days (72 hrs)')}</span></div>
-          <div class="flex justify-between"><span class="text-slate-500">Counterparty</span><span>${escapeHtml(deal.counterparty || 'Provided')}</span></div>
-          <p class="pt-1 text-xs text-slate-600">${escapeHtml(deal.terms || '')}</p>
-        </div>
-
-        <div class="mt-4 flex flex-wrap gap-2">
-          ${deal.status === 'pending_acceptance' ? `
-            <button id="btn-accept-deal" class="flex-1 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Accept Deal</button>
-          ` : ''}
-          ${deal.status === 'accepted' ? `
-            <button id="btn-fund-deal" class="flex-1 rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white">Fund Escrow</button>
-          ` : ''}
-          ${deal.status === 'funded' ? `
-            <button id="btn-deliver-deal" class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white">Mark Delivered</button>
-          ` : ''}
-          ${deal.status === 'delivered' ? `
-            <button id="btn-release-deal" class="flex-1 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white">Release Funds</button>
-          ` : ''}
-          <button id="btn-dispute-deal" class="rounded-xl border border-rose-200 px-3 py-2.5 text-sm font-semibold text-rose-600">Dispute</button>
-        </div>
+    <section id="view-dashboard" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <h2 style="margin:0;">Deals Dashboard</h2>
+        <input id="filter-input" placeholder="Search by ID or item..." style="max-width:240px;" oninput="renderDashboard()" />
       </div>
-    `;
+      <div id="deals-list"></div>
+    </section>
+  </main>
 
-    document.body.appendChild(modal);
-    modal.querySelector('#close-invite-modal')?.addEventListener('click', () => modal.remove());
+  <div id="pair-dock"></div>
 
-    const bindAction = (selector, nextStatus, role) => {
-      modal.querySelector(selector)?.addEventListener('click', () => {
-        const updated = transitionDealStatus(deal.id, nextStatus, role);
-        window.dispatchEvent(new CustomEvent('dive:deals-updated', { detail: loadDeals() }));
-        if (updated) renderInviteModal(updated);
+  <script>
+    (() => {
+      const STORE_KEY = "dive_escrow_deals_v1";
+      const esc = (v) =>
+        String(v ?? "").replace(/[&<>"']/g, (c) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
+        );
+
+      ["copy", "cut", "contextmenu", "selectstart"].forEach((ev) => {
+        window.addEventListener(ev, (e) => e.stopImmediatePropagation(), true);
+        document.addEventListener(ev, (e) => e.stopImmediatePropagation(), true);
       });
-    };
 
-    bindAction('#btn-accept-deal', 'accepted', 'seller');
-    bindAction('#btn-fund-deal', 'funded', 'buyer');
-    bindAction('#btn-deliver-deal', 'delivered', 'seller');
-    bindAction('#btn-release-deal', 'released', 'buyer');
-    bindAction('#btn-dispute-deal', 'disputed', 'party');
-  };
-
-  const params = new URLSearchParams(window.location.search);
-  const token = params.get('deal');
-  if (token) {
-    const incoming = decodeDealPayload(token);
-    if (incoming && incoming.id) {
-      const existing = loadDeals().find((d) => d.id === incoming.id);
-      const merged = existing ? existing : { status: 'pending_acceptance', ...incoming };
-      upsertDeal(merged);
-      window.dispatchEvent(new CustomEvent('dive:deals-updated', { detail: loadDeals() }));
-      renderInviteModal(merged);
-    }
-  }
-
-  window.DiveEscrowStore = {
-    loadDeals,
-    saveDeals,
-    upsertDeal,
-    buildInviteLink,
-    transitionDealStatus,
-    openInviteModal: renderInviteModal
-  };
-})();
-</script> 
-<script>
-(() => {
-  const getStore = () => window.DiveEscrowStore || null;
-
-  const findDealModal = () => {
-    const headings = Array.from(document.querySelectorAll('h1, h2, h3, h4, div, p'));
-    const hit = headings.find((el) => /Start New Escrow Deal/i.test(el.textContent || ''));
-    if (!hit) return null;
-    return hit.closest('[role="dialog"], .fixed, .modal') || hit.parentElement?.parentElement || document.body;
-  };
-
-  const readFormDeal = (container) => {
-    const inputs = Array.from(container.querySelectorAll('input, textarea, select'));
-    const val = (re) => inputs.find((el) => re.test((el.name || '') + ' ' + (el.id || '') + ' ' + (el.placeholder || '') + ' ' + (el.previousElementSibling?.textContent || '')))?.value?.trim() || '';
-
-    const idMatch = (container.textContent || '').match(/\bDVE-\d+\b/);
-    const id = idMatch ? idMatch[0] : 'DVE-' + Math.floor(1000 + Math.random() * 9000);
-
-    return {
-      id,
-      title: val(/title|deal/i) || 'Escrow Deal',
-      role: val(/role/i) || 'I am the Buyer',
-      category: val(/category/i) || 'Physical Goods',
-      amount: Number(val(/amount/i).replace(/[^\d.]/g, '')) || 0,
-      currency: (val(/currency/i) || 'NGN').slice(0, 3).toUpperCase(),
-      counterparty: val(/counterparty|contact|email|whatsapp/i) || 'Provided',
-      inspectionWindow: val(/inspection|window/i) || '3 Days (72 hrs)',
-      terms: val(/terms|agreement|brief/i) || '',
-      status: 'pending_acceptance'
-    };
-  };
-
-  const rewriteModalLink = (deal) => {
-    const store = getStore();
-    if (!store || typeof store.buildInviteLink !== 'function') return;
-
-    const saved = typeof store.upsertDeal === 'function' ? store.upsertDeal(deal) : deal;
-    const link = store.buildInviteLink(saved || deal);
-
-    const container = findDealModal() || document.body;
-    const candidates = Array.from(container.querySelectorAll('input, textarea, a, code, span, p, div'));
-
-    candidates.forEach((el) => {
-      if (el.children && el.children.length > 0 && el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
-      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
-        if (/diveescrow\.ng|\/deal\//i.test(el.value || '')) {
-          el.value = link;
-          el.dispatchEvent(new Event('input', { bubbles: true }));
+      const copyText = async (text) => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch {}
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          const ok = document.execCommand("copy");
+          ta.remove();
+          return ok;
+        } catch {
+          return false;
         }
-      } else if (/https?:\/\/diveescrow\.ng\/deal\/\S*/i.test(el.textContent || '')) {
-        el.textContent = link;
-      }
-      if (el.tagName === 'A' && /diveescrow\.ng|\/deal\//i.test(el.href || '')) {
-        el.href = link;
-      }
-    });
+      };
 
-    const copyBtn = Array.from(container.querySelectorAll('button')).find((b) => /copy link/i.test(b.textContent || ''));
-    if (copyBtn && !copyBtn.dataset.diveLinkBound) {
-      copyBtn.dataset.diveLinkBound = '1';
-      copyBtn.addEventListener('click', (e) => {
+      const loadDeals = () => {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      };
+
+      const saveDeals = (deals) => {
+        try {
+          localStorage.setItem(STORE_KEY, JSON.stringify(deals));
+        } catch {}
+      };
+
+      const encodeDealPayload = (deal) => {
+        const bytes = new TextEncoder().encode(JSON.stringify([deal]));
+        let bin = "";
+        bytes.forEach((b) => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      };
+
+      const buildPairLink = (deal) => {
+        const url = new URL(location.href);
+        url.searchParams.set("deal", encodeDealPayload(deal));
+        return url.toString();
+      };
+
+      const decodeDealParam = () => {
+        const match = location.search.match(/[?&]deal=([^&]+)/) || location.hash.match(/deal=([^&]+)/);
+        if (!match) return null;
+        const raw = match[1];
+        const variants = [
+          raw,
+          decodeURIComponent(raw),
+          raw.replace(/-/g, "+").replace(/_/g, "/"),
+          decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/")
+        ];
+        for (const v of variants) {
+          const padded = v + "=".repeat((4 - (v.length % 4)) % 4);
+          try {
+            const parsed = JSON.parse(decodeURIComponent(escape(atob(padded))));
+            const item = Array.isArray(parsed) ? parsed[0] : parsed;
+            if (item && typeof item === "object") return item;
+          } catch {}
+          try {
+            const parsed = JSON.parse(decodeURIComponent(v));
+            const item = Array.isArray(parsed) ? parsed[0] : parsed;
+            if (item && typeof item === "object") return item;
+          } catch {}
+        }
+        return null;
+      };
+
+      const upsertDeal = (patch) => {
+        const deals = loadDeals();
+        const id = String(patch.id || patch.dealId || "DVE-INVITE").toUpperCase();
+        const idx = deals.findIndex((d) => String(d.id || "").toUpperCase() === id);
+        const merged = {
+          ...(idx >= 0 ? deals[idx] : {}),
+          ...patch,
+          id,
+          updatedAt: Date.now()
+        };
+        if (idx >= 0) deals[idx] = merged;
+        else deals.unshift(merged);
+        saveDeals(deals);
+        try { localStorage.setItem("dive_paired_deal", JSON.stringify(merged)); } catch {}
+        window.selectedDealId = id;
+        return merged;
+      };
+
+      let activeDeal = null;
+      let dockStatus = "";
+
+      window.switchView = (view) => {
+        document.getElementById("view-create").style.display = view === "create" ? "block" : "none";
+        document.getElementById("view-dashboard").style.display = view === "dashboard" ? "block" : "none";
+        if (view === "dashboard") renderDashboard();
+      };
+
+      window.renderDashboard = () => {
+        const q = (document.getElementById("filter-input")?.value || "").trim().toUpperCase();
+        const deals = loadDeals().filter((d) => {
+          if (!q) return true;
+          return `${d.id || ""} ${d.title || ""} ${d.tracking || ""}`.toUpperCase().includes(q);
+        });
+        const list = document.getElementById("deals-list");
+        if (!deals.length) {
+          list.innerHTML = `<p class="muted" style="margin-top:12px;">No deals saved yet. Create one above or open a <code>?deal=</code> invite link.</p>`;
+          return;
+        }
+        list.innerHTML = deals.map((d) => `
+          <div class="deal-item">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong>${esc(d.id)} — ${esc(d.title || "Escrow Deal")}</strong>
+              <span><strong>${esc(d.amount || "Pending")}</strong></span>
+            </div>
+            <div style="margin-top:6px;">
+              <span class="badge ${d.accepted ? "badge-ok" : ""}">${d.accepted ? "Accepted" : "Pending Accept"}</span>
+              <span class="badge ${d.funded ? "badge-ok" : ""}">${d.funded ? "Funded" : "Unfunded"}</span>
+              <span class="badge ${d.released ? "badge-ok" : ""}">${d.released ? "Released" : "In Vault"}</span>
+            </div>
+            <div class="muted" style="margin-top:6px;">
+              Ref: ${esc(d.fundRef || "—")} • Carrier: ${esc(d.carrier || "—")} • Tracking: ${esc(d.tracking || "—")}
+            </div>
+            <div class="row">
+              <button class="btn btn-ghost" type="button" onclick="openDealSession('${esc(d.id)}')">Open Session</button>
+              <button class="btn btn-warn" type="button" onclick="copyDealLink('${esc(d.id)}')">Copy Pair Link</button>
+            </div>
+          </div>
+        `).join("");
+      };
+
+      window.openDealSession = (id) => {
+        const found = loadDeals().find((d) => String(d.id).toUpperCase() === String(id).toUpperCase());
+        if (!found) return;
+        activeDeal = found;
+        dockStatus = "";
+        renderDock();
+      };
+
+      window.copyDealLink = async (id) => {
+        const found = loadDeals().find((d) => String(d.id).toUpperCase() === String(id).toUpperCase());
+        if (!found) return;
+        const ok = await copyText(buildPairLink(found));
+        activeDeal = found;
+        dockStatus = ok ? "Pair link copied with current deal state." : buildPairLink(found);
+        renderDock();
+      };
+
+      const renderDock = () => {
+        const dock = document.getElementById("pair-dock");
+        if (!activeDeal) {
+          dock.style.display = "none";
+          return;
+        }
+        dock.style.display = "block";
+        const d = activeDeal;
+        dock.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.85;">
+            <span>SESSION ${esc(d.id)} • ${d.accepted ? "ACCEPTED" : "INVITE"} • ${d.funded ? "FUNDED" : "UNFUNDED"} • ${d.released ? "RELEASED" : "ACTIVE"}</span>
+            <button type="button" id="__dock_close__" style="background:none;border:0;color:#fff;font-size:16px;">✕</button>
+          </div>
+          <div style="font-size:16px;font-weight:700;margin:3px 0;">${esc(d.title || "Escrow Deal")} (${esc(d.amount || "Pending")})</div>
+          <div class="row" style="margin-top:6px;">
+            <button type="button" id="__dock_accept__" class="btn btn-accent" style="flex:1;">${d.accepted ? "Accepted ✓" : "Accept Deal"}</button>
+            <button type="button" id="__dock_pair__" class="btn btn-warn">Copy Pair Link</button>
+            <button type="button" id="__dock_release__" class="btn btn-ghost" style="color:#fff;border-color:rgba(255,255,255,.35);">${d.released ? "Released ✓" : "Release Funds"}</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <input id="__dock_ref__" placeholder="Funding / transfer reference" value="${esc(d.fundRef || "")}" style="flex:1;" />
+            <button type="button" id="__dock_fund__" class="btn btn-accent">${d.funded ? "Funded ✓" : "Mark Funded"}</button>
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <input id="__dock_carrier__" placeholder="Courier" value="${esc(d.carrier || "")}" style="width:30%;" />
+            <input id="__dock_track__" placeholder="Waybill / tracking #" value="${esc(d.tracking || "")}" style="flex:1;" />
+            <button type="button" id="__dock_ship__" class="btn btn-ok">Save Ship</button>
+          </div>
+          ${dockStatus ? `<div style="margin-top:8px;font-size:12px;color:#7dd3fc;word-break:break-all;">${esc(dockStatus)}</div>` : ""}
+        `;
+
+        dock.querySelector("#__dock_close__").onclick = () => { activeDeal = null; renderDock(); };
+        dock.querySelector("#__dock_accept__").onclick = () => {
+          activeDeal = upsertDeal({ ...activeDeal, accepted: true });
+          dockStatus = "Deal accepted locally.";
+          renderDock();
+          renderDashboard();
+        };
+        dock.querySelector("#__dock_fund__").onclick = () => {
+          const fundRef = dock.querySelector("#__dock_ref__").value.trim();
+          activeDeal = upsertDeal({ ...activeDeal, funded: true, fundRef });
+          dockStatus = "Funding session updated.";
+          renderDock();
+          renderDashboard();
+        };
+        dock.querySelector("#__dock_ship__").onclick = () => {
+          const carrier = dock.querySelector("#__dock_carrier__").value.trim();
+          const tracking = dock.querySelector("#__dock_track__").value.trim();
+          activeDeal = upsertDeal({ ...activeDeal, carrier, tracking, shipped: Boolean(tracking) });
+          dockStatus = "Shipping session saved.";
+          renderDock();
+          renderDashboard();
+        };
+        dock.querySelector("#__dock_release__").onclick = () => {
+          activeDeal = upsertDeal({ ...activeDeal, released: true });
+          dockStatus = "Funds release simulated locally.";
+          renderDock();
+          renderDashboard();
+        };
+        dock.querySelector("#__dock_pair__").onclick = async () => {
+          const link = buildPairLink(activeDeal);
+          const ok = await copyText(link);
+          dockStatus = ok ? "Pair link copied (includes funding & shipping state)." : link;
+          renderDock();
+        };
+      };
+
+      document.getElementById("create-form").addEventListener("submit", async (e) => {
         e.preventDefault();
-        e.stopImmediatePropagation();
-        if (navigator.clipboard?.writeText) {
-          navigator.clipboard.writeText(link).catch(() => {});
-        }
-      }, true);
-    }
-  };
+        const deal = upsertDeal({
+          id: document.getElementById("deal-id").value.trim().toUpperCase(),
+          amount: document.getElementById("deal-amount").value.trim(),
+          title: document.getElementById("deal-title").value.trim(),
+          role: document.getElementById("deal-role").value,
+          destination: document.getElementById("deal-dest").value.trim(),
+          accepted: false,
+          funded: false,
+          released: false
+        });
+        const link = buildPairLink(deal);
+        const ok = await copyText(link);
+        document.getElementById("create-status").textContent = ok
+          ? `Saved ${deal.id} and copied pair link.`
+          : `Saved ${deal.id}. Pair link: ${link}`;
+        activeDeal = deal;
+        renderDock();
+        renderDashboard();
+      });
 
-  document.addEventListener('submit', (e) => {
-    const form = e.target;
-    if (!(form instanceof HTMLFormElement)) return;
-    if (!/escrow|deal|create escrow/i.test(form.textContent || '')) return;
-
-    const deal = readFormDeal(form.closest('[role="dialog"], .fixed, .modal') || document.body);
-    const store = getStore();
-    if (store?.upsertDeal) store.upsertDeal(deal);
-
-    setTimeout(() => rewriteModalLink(deal), 60);
-    setTimeout(() => rewriteModalLink(deal), 250);
-  }, true);
-
-  const observer = new MutationObserver(() => {
-    const text = document.body?.innerText || '';
-    if (/Deal Created!/i.test(text) && /diveescrow\.ng\/deal\//i.test(text)) {
-      const container = findDealModal() || document.body;
-      rewriteModalLink(readFormDeal(container));
-    }
-  });
-
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
-    document.addEventListener('click', (e) => {
-    const btn = e.target.closest('button');
-    if (!btn || !/find deal/i.test(btn.textContent || '')) return;
-
-    const modal = btn.closest('[role="dialog"], .fixed, .modal') || document.body;
-    const input = modal.querySelector('input, textarea');
-    const query = (input?.value || '').trim().toUpperCase();
-    const store = getStore();
-    if (!query || !store?.loadDeals) return;
-
-    const deal = store.loadDeals().find((d) => String(d.id || '').toUpperCase() === query);
-    if (!deal) return;
-
-    e.preventDefault();
-    e.stopImmediatePropagation();
-    if (typeof store.openInviteModal === 'function') {
-      store.openInviteModal(deal);
-    }
-  }, true);
-  
-})();
-</script> 
-    <script>
-(() => {
-  const KEY = "dive_escrow_deals_v1";
-  const esc = (s) =>
-    String(s ?? "").replace(/[&<>"']/g, (c) =>
-      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])
-    );
-
-  // 1) Keep mobile text selection & copy working globally
-  const unlockCopy = () => {
-    if (!document.getElementById("__dive_select_css__")) {
-      const style = document.createElement("style");
-      style.id = "__dive_select_css__";
-      style.textContent =
-        "html,body,*,*::before,*::after{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;}";
-      (document.head || document.documentElement).appendChild(style);
-    }
-    document.querySelectorAll("input[disabled],textarea[disabled]").forEach((el) => {
-      el.removeAttribute("disabled");
-      el.readOnly = false;
-    });
-  };
-  ["copy", "cut", "contextmenu", "selectstart"].forEach((ev) => {
-    window.addEventListener(ev, (e) => e.stopImmediatePropagation(), true);
-    document.addEventListener(ev, (e) => e.stopImmediatePropagation(), true);
-  });
-
-  // 2) Decode ?deal= (URL-safe base64 array or object, or JSON)
-  const rawMatch = location.search.match(/[?&]deal=([^&]+)/) || location.hash.match(/deal=([^&]+)/);
-  if (!rawMatch) {
-    unlockCopy();
-    return;
-  }
-
-  const decodeDeal = (raw) => {
-    const variants = [
-      raw,
-      decodeURIComponent(raw),
-      raw.replace(/-/g, "+").replace(/_/g, "/"),
-      decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/")
-    ];
-    for (const v of variants) {
-      const padded = v + "=".repeat((4 - (v.length % 4)) % 4);
-      try {
-        const json = decodeURIComponent(escape(atob(padded)));
-        const parsed = JSON.parse(json);
-        const item = Array.isArray(parsed) ? parsed[0] : parsed;
-        if (item && typeof item === "object") return item;
-      } catch {}
-      try {
-        const parsed = JSON.parse(decodeURIComponent(v));
-        const item = Array.isArray(parsed) ? parsed[0] : parsed;
-        if (item && typeof item === "object") return item;
-      } catch {}
-    }
-    return { id: "INVITE", title: "Escrow Deal", amount: "See terms" };
-  };
-
-  const readStore = () => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(KEY) || "[]");
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const writeDeal = (patch) => {
-    const deals = readStore();
-    const id = String(patch.id || patch.dealId || "INVITE");
-    const idx = deals.findIndex((d) => String(d.id || d.dealId || "").toUpperCase() === id.toUpperCase());
-    const merged = { ...(idx >= 0 ? deals[idx] : {}), ...patch, id, updatedAt: Date.now() };
-    if (idx >= 0) deals[idx] = merged;
-    else deals.unshift(merged);
-    try {
-      localStorage.setItem(KEY, JSON.stringify(deals));
-      localStorage.setItem("dive_paired_deal", JSON.stringify(merged));
-    } catch {}
-    return merged;
-  };
-
-  const initial = decodeDeal(rawMatch[1]);
-  const existing = readStore().find(
-    (d) => String(d.id || d.dealId || "").toUpperCase() === String(initial.id || initial.dealId || "").toUpperCase()
-  );
-  let deal = { ...initial, ...(existing || {}) };
-
-  const renderCard = () => {
-    unlockCopy();
-    if (!document.body) return;
-    let card = document.getElementById("__dive_deal_override__");
-    if (!card) {
-      card = document.createElement("div");
-      card.id = "__dive_deal_override__";
-      card.style.cssText =
-        "position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;background:#08192c;color:#fff;padding:16px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.42);font-family:Inter,system-ui,sans-serif;";
-      document.body.appendChild(card);
-    }
-
-    const id = esc(deal.id || deal.dealId || "INVITE");
-    const title = esc(deal.title || deal.name || "Escrow Transaction");
-    const amount = esc(deal.amount || deal.price || "Pending");
-    const fundedLabel = deal.funded ? "Funded ✓" : "Mark Funded";
-    const trackingVal = esc(deal.tracking || "");
-
-    card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;opacity:.8;">
-        <span>DEAL ${id} • ${deal.accepted ? "ACCEPTED" : "INVITE"}</span>
-        <button id="__ov_close__" type="button" style="background:none;border:0;color:#fff;font-size:16px;padding:0 4px;">✕</button>
-      </div>
-      <div style="font-size:16px;font-weight:700;margin:4px 0;">${title}</div>
-      <div style="font-size:13px;opacity:.9;margin-bottom:10px;">
-        Amount: ${amount} • Ship: <b>${trackingVal || "Not added"}</b>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:8px;">
-        <button id="__ov_accept__" type="button" style="flex:1;padding:10px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:700;">
-          ${deal.accepted ? "Accepted ✓" : "Accept Deal"}
-        </button>
-        <button id="__ov_fund__" type="button" style="flex:1;padding:10px;border:0;border-radius:10px;background:${deal.funded ? "#16a34a" : "#2563eb"};color:#fff;font-weight:700;">
-          ${fundedLabel}
-        </button>
-        <button id="__ov_dash__" type="button" style="padding:10px 12px;border:1px solid rgba(255,255,255,.3);border-radius:10px;background:transparent;color:#fff;">
-          Dashboard
-        </button>
-      </div>
-      <div style="display:flex;gap:8px;">
-        <input id="__ov_track__" type="text" placeholder="Enter waybill / tracking code" value="${trackingVal}"
-          style="flex:1;padding:9px 10px;border-radius:8px;border:0;color:#08192c;font-size:13px;" />
-        <button id="__ov_ship__" type="button" style="padding:9px 14px;border:0;border-radius:8px;background:#22c55e;color:#08192c;font-weight:700;">
-          Save Ship
-        </button>
-      </div>
-    `;
-
-    card.querySelector("#__ov_close__").onclick = () => card.remove();
-    card.querySelector("#__ov_accept__").onclick = () => {
-      deal = writeDeal({ ...deal, accepted: true, status: "accepted" });
-      renderCard();
-    };
-    card.querySelector("#__ov_fund__").onclick = () => {
-      deal = writeDeal({ ...deal, funded: true, status: "funded" });
-      renderCard();
-    };
-    card.querySelector("#__ov_ship__").onclick = () => {
-      const code = card.querySelector("#__ov_track__").value.trim();
-      deal = writeDeal({ ...deal, tracking: code, shipped: Boolean(code), status: code ? "shipped" : deal.status });
-      renderCard();
-    };
-    card.querySelector("#__ov_dash__").onclick = () => {
-      if (typeof window.selectedDealId !== "undefined") window.selectedDealId = deal.id || deal.dealId;
-      if (typeof window.renderDashboard === "function") window.renderDashboard();
-      if (typeof window.switchView === "function") window.switchView("dashboard");
-    };
-  };
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", renderCard);
-  } else {
-    renderCard();
-  }
-  const obs = new MutationObserver(renderCard);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  setTimeout(renderCard, 700);
-})();
-</script>
-
-   <script>
-(() => {
-  const m = location.search.match(/[?&]deal=([^&]+)/) || location.hash.match(/deal=([^&]+)/);
-  if (!m) return;
-
-  const decodeDeal = (raw) => {
-    const variants = [
-      raw,
-      decodeURIComponent(raw),
-      raw.replace(/-/g, "+").replace(/_/g, "/"),
-      decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/")
-    ];
-    for (const v of variants) {
-      const pad = v + "=".repeat((4 - (v.length % 4)) % 4);
-      try {
-        const jsonStr = decodeURIComponent(escape(atob(pad)));
-        const parsed = JSON.parse(jsonStr);
-        if (Array.isArray(parsed)) return parsed[0] || {};
-        if (parsed && typeof parsed === "object") return parsed;
-      } catch {}
-    }
-    return { id: "INVITE", title: "Escrow Deal", amount: "See link" };
-  };
-
-  const deal = decodeDeal(m[1]);
-  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-
-  const render = () => {
-    if (document.getElementById("__dive_accept_card__")) return;
-    const card = document.createElement("div");
-    card.id = "__dive_accept_card__";
-    card.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;background:#08192c;color:#fff;padding:16px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.4);font-family:Inter,system-ui,sans-serif;";
-    card.innerHTML = `
-      <div style="font-size:11px;letter-spacing:.04em;opacity:.75;">ESCROW INVITE • ${esc(deal.id || deal.dealId || "DEAL")}</div>
-      <div style="font-size:16px;font-weight:700;margin:4px 0;">${esc(deal.title || deal.name || "Escrow Transaction")}</div>
-      <div style="font-size:13px;opacity:.9;margin-bottom:12px;">Amount: ${esc(deal.amount || deal.price || "Check terms")}</div>
-      <div style="display:flex;gap:8px;">
-        <button id="__dive_accept_btn__" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:700;">Accept Deal</button>
-        <button id="__dive_close_btn__" type="button" style="padding:11px 14px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#fff;">Close</button>
-      </div>`;
-    (document.body || document.documentElement).appendChild(card);
-
-    document.getElementById("__dive_close_btn__").onclick = () => card.remove();
-    document.getElementById("__dive_accept_btn__").onclick = () => {
-      try {
-        localStorage.setItem("dive_paired_deal", JSON.stringify({ ...deal, status: "accepted", acceptedAt: Date.now() }));
-      } catch {}
-      card.innerHTML = `<div style="font-weight:700;font-size:15px;">Deal Accepted</div><div style="font-size:13px;opacity:.85;margin-top:4px;">Paired on this device. Proceed to funding/shipment step.</div>`;
-    };
-  };
-
-  const obs = new MutationObserver(render);
-  obs.observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
-  render();
-  setTimeout(render, 800);
-})();
-</script>
- 
-   <script>   
-(() => {
-  const unlock = () => {
-    const s = document.getElementById("__copy_override__") || Object.assign(document.createElement("style"), {
-      id: "__copy_override__",
-      textContent: "html,body,*,*::before,*::after{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;}"
-    });
-    if (!s.parentNode) document.head.appendChild(s);
-
-    document.querySelectorAll("[disabled]").forEach(el => {
-      if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") {
-        el.removeAttribute("disabled");
-        el.readOnly = true;
+      const incoming = decodeDealParam();
+      if (incoming) {
+        const existing = loadDeals().find(
+          (d) => String(d.id || "").toUpperCase() === String(incoming.id || incoming.dealId || "").toUpperCase()
+        );
+        activeDeal = upsertDeal({ ...(existing || {}), ...incoming });
+        renderDock();
       }
-    });
-  };
-
-  ["copy", "cut", "contextmenu", "selectstart"].forEach(ev => {
-    window.addEventListener(ev, e => e.stopImmediatePropagation(), true);
-    document.addEventListener(ev, e => e.stopImmediatePropagation(), true);
-  });
-
-  document.addEventListener("DOMContentLoaded", unlock);
-  new MutationObserver(unlock).observe(document.documentElement, { childList: true, subtree: true });
-  unlock();
-
-  window.forceCopy = async (textOrSelector) => {
-    const el = typeof textOrSelector === "string" ? document.querySelector(textOrSelector) : null;
-    const val = el ? (el.value ?? el.textContent ?? "") : String(textOrSelector ?? "");
-    try {
-      await navigator.clipboard.writeText(val);
-      return true;
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = val;
-      ta.setAttribute("readonly", "");
-      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      ta.setSelectionRange(0, ta.value.length);
-      const ok = document.execCommand("copy");
-      ta.remove();
-      return ok;
-    }
-  };
-})();
-</script>
- 
-
+      renderDashboard();
+    })();
+  </script>
 </body>
 </html>
