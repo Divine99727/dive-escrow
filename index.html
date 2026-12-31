@@ -1538,6 +1538,65 @@
 </script> 
    <script>
 (() => {
+  const m = location.search.match(/[?&]deal=([^&]+)/) || location.hash.match(/deal=([^&]+)/);
+  if (!m) return;
+
+  const decodeDeal = (raw) => {
+    const variants = [
+      raw,
+      decodeURIComponent(raw),
+      raw.replace(/-/g, "+").replace(/_/g, "/"),
+      decodeURIComponent(raw).replace(/-/g, "+").replace(/_/g, "/")
+    ];
+    for (const v of variants) {
+      const pad = v + "=".repeat((4 - (v.length % 4)) % 4);
+      try {
+        const jsonStr = decodeURIComponent(escape(atob(pad)));
+        const parsed = JSON.parse(jsonStr);
+        if (Array.isArray(parsed)) return parsed[0] || {};
+        if (parsed && typeof parsed === "object") return parsed;
+      } catch {}
+    }
+    return { id: "INVITE", title: "Escrow Deal", amount: "See link" };
+  };
+
+  const deal = decodeDeal(m[1]);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+  const render = () => {
+    if (document.getElementById("__dive_accept_card__")) return;
+    const card = document.createElement("div");
+    card.id = "__dive_accept_card__";
+    card.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:2147483647;background:#08192c;color:#fff;padding:16px;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.4);font-family:Inter,system-ui,sans-serif;";
+    card.innerHTML = `
+      <div style="font-size:11px;letter-spacing:.04em;opacity:.75;">ESCROW INVITE • ${esc(deal.id || deal.dealId || "DEAL")}</div>
+      <div style="font-size:16px;font-weight:700;margin:4px 0;">${esc(deal.title || deal.name || "Escrow Transaction")}</div>
+      <div style="font-size:13px;opacity:.9;margin-bottom:12px;">Amount: ${esc(deal.amount || deal.price || "Check terms")}</div>
+      <div style="display:flex;gap:8px;">
+        <button id="__dive_accept_btn__" type="button" style="flex:1;padding:11px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:700;">Accept Deal</button>
+        <button id="__dive_close_btn__" type="button" style="padding:11px 14px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:transparent;color:#fff;">Close</button>
+      </div>`;
+    (document.body || document.documentElement).appendChild(card);
+
+    document.getElementById("__dive_close_btn__").onclick = () => card.remove();
+    document.getElementById("__dive_accept_btn__").onclick = () => {
+      try {
+        localStorage.setItem("dive_paired_deal", JSON.stringify({ ...deal, status: "accepted", acceptedAt: Date.now() }));
+      } catch {}
+      card.innerHTML = `<div style="font-weight:700;font-size:15px;">Deal Accepted</div><div style="font-size:13px;opacity:.85;margin-top:4px;">Paired on this device. Proceed to funding/shipment step.</div>`;
+    };
+  };
+
+  const obs = new MutationObserver(render);
+  obs.observe(document.documentElement, { childList: true, subtree: true });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
+  render();
+  setTimeout(render, 800);
+})();
+</script>
+ 
+   <script>   
+(() => {
   const unlock = () => {
     const s = document.getElementById("__copy_override__") || Object.assign(document.createElement("style"), {
       id: "__copy_override__",
